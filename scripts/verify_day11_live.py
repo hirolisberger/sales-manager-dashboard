@@ -3,8 +3,10 @@
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -26,25 +28,51 @@ def port():
         return bound.getsockname()[1]
 
 
-def request(url):
+def request(url, *, timeout=15):
     try:
-        with HTTP.open(url, timeout=15) as response:
+        with HTTP.open(url, timeout=timeout) as response:
             return response.status, response.read().decode()
     except HTTPError as error:
         return error.code, error.read().decode()
 
 
-def wait_server(process, url):
-    for _ in range(200):
+def wait_server(process, url, *, timeout=60):
+    deadline = time.monotonic() + timeout
+    while (remaining := deadline - time.monotonic()) > 0:
         if process.poll() is not None:
             raise RuntimeError("Verification server exited; inspect .cache/day11-live")
         try:
-            if request(url)[0] == 200:
+            if request(url, timeout=min(5, remaining))[0] == 200:
                 return
-        except URLError, TimeoutError:
+        except URLError, TimeoutError, ConnectionError:
             pass
-        time.sleep(0.1)
-    raise RuntimeError("Verification server startup timed out")
+        time.sleep(min(0.1, max(0, deadline - time.monotonic())))
+    raise RuntimeError(
+        "Verification server startup timed out; inspect .cache/day11-live"
+    )
+
+
+def prepare_development_workspace(workspace):
+    """Keep dev locks, generated types and config changes out of the user's app."""
+    source = ROOT / "apps/web"
+    for name in ["package.json", "package-lock.json", "tsconfig.json"]:
+        shutil.copy2(source / name, workspace / name)
+    shutil.copytree(source / "src", workspace / "src")
+    shutil.copy2(source / "next.config.ts", workspace / "source.config.ts")
+    agent_rules = source / "AGENTS.md"
+    if agent_rules.exists():
+        shutil.copy2(agent_rules, workspace / "AGENTS.md")
+    (workspace / "node_modules").symlink_to(
+        (source / "node_modules").resolve(), target_is_directory=True
+    )
+    # Turbopack must be able to resolve the shared packages inside this project.
+    (workspace / "next.config.ts").write_text(
+        'import config from "./source.config";\n'
+        "export default {\n"
+        "  ...config,\n"
+        "  turbopack: { ...config.turbopack, root: " + json.dumps(str(ROOT)) + " },\n"
+        "};\n"
+    )
 
 
 def stop(process):
@@ -60,10 +88,9 @@ def stop(process):
 def verify():
     out = ROOT / ".cache/day11-live"
     out.mkdir(parents=True, exist_ok=True)
+    (out / "result.json").unlink(missing_ok=True)
     node = ROOT / ".tools/node-v24.22.2-darwin-arm64/bin/node"
     if not node.exists():
-        import shutil
-
         node = Path(shutil.which("node") or "")
     if not node.is_file():
         raise RuntimeError("Node.js 24 is required")
@@ -77,6 +104,7 @@ def verify():
     )
     sdk = dynamodb_client(settings)
     created, api, web = False, None, None
+    development_workspace = None
     api_port, web_port = port(), port()
     api_url, web_url = f"http://127.0.0.1:{api_port}", f"http://127.0.0.1:{web_port}"
     env = {
@@ -235,6 +263,9 @@ def verify():
             assert request(web_url + "/no-such-page")[0] == 404
             checks.append("production_unknown_page_404")
             stop(web)
+            development_workspace = tempfile.TemporaryDirectory(prefix="dev-", dir=out)
+            workspace = Path(development_workspace.name)
+            prepare_development_workspace(workspace)
             web = subprocess.Popen(
                 [
                     str(node),
@@ -245,7 +276,7 @@ def verify():
                     "--port",
                     str(web_port),
                 ],
-                cwd=ROOT / "apps/web",
+                cwd=workspace,
                 env=env,
                 stdout=web_log,
                 stderr=subprocess.STDOUT,
@@ -260,16 +291,21 @@ def verify():
             "temporary_table_deleted": True,
             "only_dedicated_servers": True,
             "document_shell_blocks_executed": 1,
+            "isolated_development_workspace": True,
         }
     finally:
         stop(web)
         stop(api)
-        if created:
-            call(sdk, "delete_table", TableName=table)
-            sdk.get_waiter("table_not_exists").wait(
-                TableName=table, WaiterConfig={"Delay": 1, "MaxAttempts": 20}
-            )
-        sdk.close()
+        try:
+            if created:
+                call(sdk, "delete_table", TableName=table)
+                sdk.get_waiter("table_not_exists").wait(
+                    TableName=table, WaiterConfig={"Delay": 1, "MaxAttempts": 20}
+                )
+        finally:
+            sdk.close()
+            if development_workspace is not None:
+                development_workspace.cleanup()
 
 
 if __name__ == "__main__":

@@ -105,9 +105,10 @@ npm --prefix apps/web run build
 .tools/uv/bin/uv run --project apps/api --locked \
   ruff check --config apps/api/pyproject.toml apps/api scripts
 node --check scripts/verify_day11_web.mjs
+.tools/uv/bin/uv run --project apps/api --locked pytest scripts/test_day11_live.py -q
 ```
 
-testはNode標準の53件で接続先・通信条件・応答型・HTTPエラー・タイムアウトを確認する。追加のテスト依存は不要。lintはBiome、typecheckはNext.jsの型生成とtsc、buildは本番用ファイルの作成。APIが止まっていてもビルド可能。RuffはPythonの静的検証、node --checkはブラウザー試験スクリプトの構文検査。
+testはNode標準の53件で接続先・通信条件・応答型・HTTPエラー・タイムアウトを確認する。追加のテスト依存は不要。lintはBiome、typecheckはNext.jsの型生成とtsc、buildは本番用ファイルの作成。APIが止まっていてもビルド可能。RuffはPythonの静的検証、node --checkはブラウザー試験スクリプトの構文検査。最後のpytestは起動待ち・検証用作業コピーを確認する回帰テスト7件。
 
 ## 9. 自動の実ブラウザー・実MiniStack確認
 
@@ -118,9 +119,13 @@ node scripts/verify_day11_web.mjs
 .tools/uv/bin/uv run --project apps/api --locked python scripts/verify_day11_live.py
 ```
 
+2行を順番に別々のコマンドとして実行する。行末にバックスラッシュは付けない。最初のcheck_count=12はブラウザー試験の成功、続くcheck_count=9は実API・MiniStack試験の成功を表す。Tracebackが出た場合は、そのコマンドは失敗であり、途中までの成功とは分けて確認する。
+
 前者は専用Next.js・架空API・一時Chromeプロファイルで12項目。遅延/5秒タイムアウト・障害復帰・ナビ・390px/1365px・404を確認する。普段のブラウザープロファイルは使わない。画像と結果は.cache/day11-web/に保存し、APIとブラウザーは終了する。Chromeのプロファイルは削除する。
 
-後者は実Python APIとMiniStackで9項目。ランダム名sales-manager-test-day11-*のテーブル・専用ポートだけを使い、商品登録・更新反映・無効商品の除外・保存先障害とhealthの違いを確認する。成功・失敗時とも自身のテーブルとサーバーを片付ける。既存の確認専用テーブルや稼働中のAPI・MiniStackは止めない。
+後者は実Python APIとMiniStackで9項目。ランダム名sales-manager-test-day11-*のテーブル・専用ポートだけを使い、商品登録・更新反映・無効商品の除外・保存先障害とhealthの違いを確認する。開発モードは.cache/day11-live/dev-*の専用作業コピーで起動し、出力・ロック・生成型を分離する。手順4の開発サーバーは起動したままでよい。元の.env.localはコピーせず、インストール済みnode_modulesだけをリンクして使う。成功・失敗時とも自身のテーブル・サーバー・作業コピーを片付ける。既存の確認専用テーブルや稼働中のAPI・MiniStackは止めない。
+
+2026-11-29修正前のスクリプトは、同じapps/web/から別ポートの開発サーバーを起動していた。Next.jsのロックが競合し、ログにAnother next dev server is already running、PythonにRemoteDisconnectedが出る場合があった。これは検証ツールの不具合で、専用コピーへの分離で修正した。起動待ちの一時的な接続切断は再試行し、子プロセス終了や待機期限超過なら.cache/day11-liveのログを案内する。
 
 ## 10. 本番モードを手元で確認
 

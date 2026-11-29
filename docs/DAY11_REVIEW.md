@@ -1,6 +1,6 @@
 # Day 11：共通画面とPython API接続の検証・レビュー
 
-確認日2026-11-22（Asia/Tokyo）。feature/day11の基点はmain/day10の6196a4eb6cea52c063939df9e27facac3e8d7d1b。ユーザーのDay 10レビュー承認・次の記事作成指示を受け、PR #9のマージとday10タグのpushを確認して着手した。
+初回確認日2026-11-22、修正確認日2026-11-29（Asia/Tokyo）。feature/day11の基点はmain/day10の6196a4eb6cea52c063939df9e27facac3e8d7d1b。ユーザーのDay 10レビュー承認・次の記事作成指示を受け、PR #9のマージとday10タグのpushを確認して着手した。
 
 **Day 11は実装・記事・検証完了、レビュー待ち。** 承認前にmainへマージせず、Day 12は承認・PRマージと別途の開始指示を待つ。Qiita操作は行っていない。
 
@@ -85,7 +85,7 @@ UV_CACHE_DIR="$PWD/.cache/uv" .tools/uv/bin/uv run \
 
 手順書5の商品登録シェルブロックを抽出し、APIポートと.cache保存先だけ置き換えて実行した。201を3回確認。別に4件目を登録して件数上限を検証。一意名sales-manager-test-day11-*だけを作成し、成功・失敗時とも自身のテーブルとAPI/Next.jsを片付けた。既存の稼働MiniStack・名前付きボリューム・既存テーブル・S3/Cognitoは保持した。
 
-## 追加の静的・文書確認
+## 追加の静的・文書確認（初回）
 
 PythonのRuff check / format --check（45ファイル）、ブラウザー試験のnode --checkを実施。API仕様とPython実装は不変なので、Day 10の330件と仕様6群を今回の再実行件数には含めない。実APIとの結合を上記9項目で確認した。
 
@@ -105,6 +105,23 @@ PythonのRuff check / format --check（45ファイル）、ブラウザー試験
 
 公開予定2026-12-11 JST、Qiita URL未取得。feature/day11をpushし、PRは既定どおりブラウザーで作成する。承認後にCreate a merge commitでmainへマージし、マージコミットにday11注釈付きタグを作成・pushする。feature/day11を保持。**Day 12へはまだ進めない。**
 
-## レビュー提出対象
+## 初回レビュー提出対象（修正前）
 
 実装・設定・ロック・記事のレビュー対象コミットは5779b02628515239913d8186b662db21fb7f8d4a。この対象を記録する提出コミットは本節だけの追加とする。feature/day11をpushし、PRは既定どおりブラウザーで作成する。承認前にmainマージ・day11タグ作成・Day 12開始を行わない。
+
+## 2026-11-29：起動中の開発サーバーとの競合修正
+
+ユーザーの最初のChrome検証12項目は成功。2本目の末尾、開発モードの起動待ちでRemoteDisconnectedが発生した。.cache/day11-live/next.logのAnother next dev server is already runningを確認し、別ポートでも同じapps/web/のロックを取り合うことが原因と判明した。手順の操作ミスではなく検証ツールの不具合。
+
+verify_day11_live.pyの開発モードを専用作業コピーへ分離した。元のソース・設定は読み取り、依存はリンクして再利用する。出力・ロック・生成型・TypeScript設定の変更はコピー側へ置き、実在の.env.localはコピーしない。起動待ちは接続切断・リセット・タイムアウトを再試行し、終了プロセスや待機期限超過はログの案内付きで失敗する。結果ファイルは開始時に削除し、失敗時に過去の成功を残さない。
+
+```sh
+UV_CACHE_DIR="$PWD/.cache/uv" .tools/uv/bin/uv run \
+  --project apps/api --locked pytest scripts/test_day11_live.py -q
+UV_CACHE_DIR="$PWD/.cache/uv" .tools/uv/bin/uv run \
+  --project apps/api --locked python scripts/verify_day11_live.py
+```
+
+回帰テスト7件、実API/MiniStack9項目が成功。3000番の既存開発サーバーを稼働させたまま実行し、前後のリスナープロセス一致・HTTP 200、元のnext.config.ts/tsconfig.json/next-env.d.tsのSHA256一致、一時作業コピーの削除を確認した。専用テーブル・API/画面プロセスだけを片付け、既存MiniStackを保持した。アプリの実装・依存・ロック・API仕様・Day 0〜10記事は変更していない。初回のNode53件・Chrome12項目を今回の再実行件数には含めない。
+
+修正後のRuff checkとformat --checkは46ファイルで成功。公開Markdown52本・相対リンク299件・シェル158ブロック、文書構文・匿名化・実トークン検査・Git除外も成功した。Day 11は修正後の再レビュー待ちで、Day 12・mainマージ・day11タグ・Qiita操作は行わない。

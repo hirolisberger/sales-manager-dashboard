@@ -45,6 +45,8 @@ lib/api-client.tsは固定した2種類のGETだけを提供する。cache: no-s
 
 Node標準テスト53件、隔離Chrome+架空API12項目、実Python API+MiniStack9項目を確認。後者は専用テーブルと専用ポートを使い、既存データ・稼働サーバーを操作しない。Chrome確認は.env.localを書き換えず、子プロセスのAPI_BASE_URLを架空APIへ向ける。
 
+2026-11-29に、手動のNext.js開発サーバーと実接続確認ツールのロック競合を修正した。開発モードは.cache/day11-live/dev-*へ必要なソース・設定をコピーして起動する。node_modulesは既存のものをリンクし、コピー側だけのTurbopack rootをプロジェクトルートへ設定する。ロック・生成型・TypeScript設定の更新はコピー内へ閉じ込め、終了時に削除する。元の.env.localはコピーしない。起動待ちの一時的な切断も再試行し、前回の成功結果ファイルは実行開始時に消して取り違えを防ぐ。起動済み3000番サーバーと併用して9項目、回帰テスト7件を再確認した。
+
 React/Next.jsの境界、loading、connection、retry、環境変数はインストール済みNext.jsのnode_modules/next/dist/docs/と公式資料を2026-11-22に確認した。[Server / Client](https://nextjs.org/docs/app/getting-started/server-and-client-components)、[データ取得](https://nextjs.org/docs/app/getting-started/fetching-data)、[connection](https://nextjs.org/docs/app/api-reference/functions/connection)、[エラー処理](https://nextjs.org/docs/app/getting-started/error-handling)
 
 未検証は認証・AWS配備・実AWSの応答制限と性能・他OS/ブラウザー・支援技術。予期しないサーバー例外を強制発生させたerror.tsxのブラウザー試験は未実施で、今回の障害試験は通常の接続失敗を対象にした。
