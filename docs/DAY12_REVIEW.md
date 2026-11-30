@@ -92,3 +92,9 @@ node scripts/verify_day12_web.mjs
 ## 最終確認
 
 共通CSSと接続先検証の変更に対して、Day 11のホーム・接続確認のChrome12項目も再実行して成功した。公開Markdown56本・相対リンク317件・シェル172ブロック、YAML/JSON構文、私用3ファイルのGit除外、現在の公開対象への実トークン・個人情報パターン検査、git diff --checkが成功。履歴全体の再検査を行った結果ではない。既存の認証設定2ファイルは退避時のハッシュ・権限と一致し、依存ロック・Python API・API仕様・Day 0〜10記事はmainとの差分なし。試験の一時作業コピーとChromeプロファイルは削除済み。
+
+## レビュー提出対象と残っているGit操作
+
+実装・記事・検証の対象コミットは2789582953a4b405aa09e8cc56e320e87ec3c869。引継ぎの5ea633e・98eb325もPR差分に含む。この対象ハッシュ・提出状況の記録だけを別コミットにする。
+
+2026-11-30のfeature/day12のpushは、非対話実行でHTTPSのPasswordを読み取れず失敗した。PRは未作成。day11タグも同じ理由で未push。認証を復旧したターミナルでgit push -u origin feature/day12とgit push origin refs/tags/day11を実行し、GitHub側を確認してから、ブラウザーでmain向けPRを作成する。PR本文はローカル.cache/day12-pr-body.mdへ用意する。Day 12は未承認で、mainへの追加マージとday12タグ作成は行っていない。

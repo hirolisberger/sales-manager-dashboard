@@ -4,7 +4,7 @@
 
 Day 0〜11は承認・mainへのマージ済みです。Day 11は[PR #10](https://github.com/hirolisberger/sales-manager-dashboard/pull/10)でマージし、mainは205452dです。注釈day11タグはローカル作成済みで、HTTPS認証のためpush未完了です。未pushだったDay 11検証ツールの修正2コミットをfeature/day12へ引き継いでいます。各featureブランチは削除しません。
 
-**Day 12の商品管理画面・テスト・記事は実装完了、レビュー待ちです。** 商品一覧・登録・編集・無効化・再有効化、入力エラー、再送・版競合を扱います。[画面仕様](docs/PRODUCT_UI.md)、[動作確認と各コマンド](docs/DAY12_COMMANDS.md)、[検証・レビュー記録](docs/DAY12_REVIEW.md)、[記事](qiita/day12-product-management-ui.md)を参照してください。売上入力・認証は後続Dayです。
+**Day 12の商品管理画面・テスト・記事は実装完了、レビュー待ちです。** 商品一覧・登録・編集・無効化・再有効化、入力エラー、再送・版競合を扱います。[画面仕様](docs/PRODUCT_UI.md)、[動作確認と各コマンド](docs/DAY12_COMMANDS.md)、[検証・レビュー記録](docs/DAY12_REVIEW.md)、[記事](qiita/day12-product-management-ui.md)を参照してください。売上入力・認証は後続Dayです。Day 12のfeature pushもHTTPS認証のため未完了で、PRは未作成です。
 
 ## 目指す機能
 
