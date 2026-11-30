@@ -28,7 +28,7 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 10までmainへマージ済み。Day 10はPR #9とday10タグ（6196a4e）で共有。Day 11本文は[day11-nextjs-layout-and-api-client.md](../qiita/day11-nextjs-layout-and-api-client.md)に作成し、共通画面・API接続とともにレビュー待ち。Qiita操作とDay 12開始は別の指示を待つ。
+Day 11までmainへマージ済み（PR #10・205452d）。day11タグはpush待ち。Day 12本文は[day12-product-management-ui.md](../qiita/day12-product-management-ui.md)に作成し、商品管理画面・検証とともにレビュー待ち。Qiita操作とDay 13開始は別の指示を待つ。
 
 ## 本編25記事
 

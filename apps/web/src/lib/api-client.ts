@@ -55,12 +55,8 @@ function productPage(value: unknown): value is ProductPreviewPage {
   );
 }
 
-/** Read-only local transport. api.ts is the server-only entry point. */
-export function createApiClient(
-  base: string | undefined,
-  fetcher: typeof fetch = fetch,
-  timeoutMs = 5_000,
-) {
+/** Shared local-only origin validation; never accepts a browser-supplied target. */
+export function apiOrigin(base: string | undefined, timeoutMs = 5_000): URL {
   let url: URL;
   try {
     if (!base?.trim()) throw new Error();
@@ -81,6 +77,16 @@ export function createApiClient(
   } catch {
     throw new ApiError("configuration");
   }
+  return url;
+}
+
+/** Read-only local transport. api.ts is the server-only entry point. */
+export function createApiClient(
+  base: string | undefined,
+  fetcher: typeof fetch = fetch,
+  timeoutMs = 5_000,
+) {
+  const url = apiOrigin(base, timeoutMs);
 
   async function get<T>(
     path: string,

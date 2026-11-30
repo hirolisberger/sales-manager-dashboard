@@ -14,7 +14,7 @@ Day 9の具体化：売上検索・詳細・期間/商品/状態の絞り込み�
 
 Day 10の具体化：[訂正・取消・履歴](SALE_CHANGES.md)を実装し、2026-11-22に承認・PR #9でマージ済み。day10タグは6196a4eを参照する。
 
-Day 11の具体化：[共通画面・API接続](WEB_FOUNDATION.md)を実装しレビュー待ち。Next.jsのServer ComponentsからPython APIを読み、Client Componentsはナビ・再取得・例外表示を担当する。ブラウザーからPythonを直接呼ばず、API_BASE_URLはサーバー専用。SSRを使うため静的配信だけでは動かない。AWSの配置方式はDay 22〜23で検証する。認証前のAPIはlocal/test専用。
+Day 11の具体化：[共通画面・API接続](WEB_FOUNDATION.md)は承認・PR #10でマージ済み。Next.jsのServer ComponentsからPython APIを読み、Client Componentsはナビ・再取得・例外表示を担当する。ブラウザーからPythonを直接呼ばず、API_BASE_URLはサーバー専用。SSRを使うため静的配信だけでは動かない。AWSの配置方式はDay 22〜23で検証する。認証前のAPIはlocal/test専用。
 
 ## 1. 今回決める境界
 
@@ -139,3 +139,5 @@ LocalStackのAuth Token・利用条件はDay 3で確認する。必要なトー�
 | この構成図・責務・設計判断 | Day 3のLocalStack、Day 6の保存処理、Day 19の認証、Day 22・23のAWS構成 |
 | [DAY1_REVIEW.md](DAY1_REVIEW.md)：要件の対応と架空例の確認 | 該当Dayで受け入れテストを実装し、実環境の動作を確認 |
 | [Day 1記事](../qiita/day01-requirements-and-architecture.md) | レビュー承認後にmainへマージし、2026-12-01の公開を別途管理 |
+
+Day 12の具体化：[商品管理画面](PRODUCT_UI.md)で一覧・登録・編集・無効化を実装した。参照はServer Components、変更は同一originのRoute HandlerからPython APIへ渡し、要求キーとIf-Matchを保つ。認証とAWS配置は後続Day。

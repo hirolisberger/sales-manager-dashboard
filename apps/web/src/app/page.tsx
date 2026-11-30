@@ -40,7 +40,9 @@ export default async function Home() {
             <h2 id="products-title">登録済みの商品</h2>
             <p>有効な商品の先頭3件を表示します。</p>
           </div>
-          <span className="subtle-badge">参照のみ</span>
+          <Link className="text-link" href="/products" prefetch={false}>
+            商品を管理する →
+          </Link>
         </div>
         {!result.ok ? (
           <ConnectionError requestId={result.requestId} />
@@ -92,7 +94,7 @@ export default async function Home() {
         )}
       </section>
       <p className="workspace-note">
-        商品・売上の入力画面は準備中です。この画面からデータは変更されません。
+        商品の登録・編集は商品管理から行えます。売上の入力画面は準備中です。
       </p>
     </>
   );

@@ -10,13 +10,19 @@ export function Navigation() {
       <ul className="nav-list">
         {[
           { href: "/", label: "ホーム", mark: "01" },
-          { href: "/connection", label: "接続確認", mark: "02" },
+          { href: "/products", label: "商品管理", mark: "02" },
+          { href: "/connection", label: "接続確認", mark: "03" },
         ].map(({ href, label, mark }) => (
           <li key={href}>
             <Link
               href={href}
               prefetch={false}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={
+                pathname === href ||
+                (href !== "/" && pathname.startsWith(`${href}/`))
+                  ? "page"
+                  : undefined
+              }
             >
               <span className="nav-mark" aria-hidden="true">
                 {mark}
@@ -28,7 +34,7 @@ export function Navigation() {
       </ul>
       <p className="nav-label upcoming-label">これから使える機能</p>
       <ul className="upcoming-list">
-        {["商品管理", "売上登録", "売上検索・集計"].map((label) => (
+        {["売上登録", "売上検索・集計"].map((label) => (
           <li key={label}>
             <span>{label}</span>
             <span className="upcoming-tag">準備中</span>
