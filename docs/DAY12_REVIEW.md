@@ -106,3 +106,5 @@ node scripts/verify_day12_web.mjs
 GitHub公開APIでmain向けfeature/day12のPRが0件、公開ブランチとday11タグも未反映であることを確認した。ブランチpushを再試行し、ブラウザーでPRを作成する既定の手順へ引き継ぐ。本文は.cache/day12-pr-body.md、タイトルは.cache/day12-pr-title.txtに用意する。承認済みでも未作成PRをマージ済みにはせず、day12タグはPRマージ後のコミットへ作成する。
 
 MiniStack表記の公開前修正はdocs/publication-20261130に別途保持し、今回の承認には含めない。Day 13はmainへのPRマージと別途の開始指示まで着手しない。Qiita公開予定2026-12-12と公開状態は変更しない。
+
+2026-12-02の再試行結果：承認記録63fc45dまでを含むfeature/day12と既存day11タグのatomic pushは、非対話実行でHTTPSの認証入力を読み取れず失敗した。PR・公開ブランチ・day11タグは未反映のまま。承認は取り消さず、認証を利用できるユーザーのターミナルでpushしてから、用意した本文を使ってブラウザーでPRを作成する。これはGitHubでユーザーが使っているパスワードやトークンの誤りを確認したという意味ではない。
