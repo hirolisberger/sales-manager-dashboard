@@ -2,7 +2,7 @@
 
 初回確認日2026-11-22、修正確認日2026-11-29（Asia/Tokyo）。feature/day11の基点はmain/day10の6196a4eb6cea52c063939df9e27facac3e8d7d1b。ユーザーのDay 10レビュー承認・次の記事作成指示を受け、PR #9のマージとday10タグのpushを確認して着手した。
 
-**Day 11は記事レビュー完了・PR #10でmainマージ済み。** 2026-11-30にユーザーの承認と次の記事開始指示を確認した。検証ツール修正の未pushとタグ未反映は末尾に記録する。Qiita操作は行っていない。
+**Day 11は記事レビュー完了・PR #10でmainマージ済み。** 2026-11-30にユーザーの承認と次の記事開始指示を確認した。検証ツール修正の引継ぎとタグのpush結果は末尾に記録する。Qiita操作は行っていない。
 
 ## 変更ファイルと範囲
 
@@ -135,3 +135,7 @@ UV_CACHE_DIR="$PWD/.cache/uv" .tools/uv/bin/uv run \
 ユーザーの「記事のレビュー完了」「次の記事の作成に進んでください」を確認。[PR #10](https://github.com/hirolisberger/sales-manager-dashboard/pull/10)は2026-11-29T17:38:50+09:00にmerged=true、head c7f985c、merge 205452dce4c5b931d56cf08416e60972772a4f28。ローカルmainをff-only同期し、そのマージへ注釈day11タグを作成した。タグpushはHTTPS認証を利用できず失敗し、GitHub反映は未完了。
 
 未pushだった修正521cf7dと記録0116e57はPR #10に含まれなかった。破棄せずfeature/day12へ5ea633e・98eb325として引き継ぎ、Day 12 PRの差分へ記載する。day11タグに修正済み検証ツールは含まれない。元feature/day11と元コミットは保持する。修正を含む手順を使う場合はDay 12の成果物を確認する。共有済みタグの書き換えは行わない。
+
+## 2026-12-02：day11タグのpush確認
+
+認証更新後、ユーザーがターミナルでatomic pushを実行し、リモートのday11注釈タグを確認した。タグオブジェクト629a3b80264e2e4812e07d7c5915a7f1eabc215e、対象205452dce4c5b931d56cf08416e60972772a4f28でローカルと一致する。[day11の完成時点](https://github.com/hirolisberger/sales-manager-dashboard/tree/day11)。タグの移動・上書きは行っていない。PR #10に含まれなかった検証ツール修正はDay 12へ引き継ぎ、day11タグには含まれない。

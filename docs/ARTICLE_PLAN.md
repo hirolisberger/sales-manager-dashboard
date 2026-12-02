@@ -28,7 +28,7 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 11までmainへマージ済み（PR #10・205452d）。day11タグはpush待ち。Day 12本文は[day12-product-management-ui.md](../qiita/day12-product-management-ui.md)に作成し、2026-12-02に商品管理画面・コマンドとともにレビュー承認済み。PRは未作成。Qiita操作とDay 13開始は別の指示を待つ。
+Day 11までmainへマージ済み（PR #10・205452d）。day11タグはpush済み。Day 12本文は[day12-product-management-ui.md](../qiita/day12-product-management-ui.md)に作成し、2026-12-02に商品管理画面・コマンドとともにレビュー承認済み。feature/day12はpush済み、PRは未作成。Qiita操作とDay 13開始は別の指示を待つ。
 
 ## 本編25記事
 

@@ -2,9 +2,9 @@
 
 小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
 
-Day 0〜11は承認・mainへのマージ済みです。Day 11は[PR #10](https://github.com/hirolisberger/sales-manager-dashboard/pull/10)でマージし、mainは205452dです。注釈day11タグはローカル作成済みで、HTTPS認証のためpush未完了です。未pushだったDay 11検証ツールの修正2コミットをfeature/day12へ引き継いでいます。各featureブランチは削除しません。
+Day 0〜11は承認・mainへのマージ済みです。Day 11は[PR #10](https://github.com/hirolisberger/sales-manager-dashboard/pull/10)でマージし、mainは205452dです。[day11タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day11)も205452dへのpushを2026-12-02に確認済みです。未pushだったDay 11検証ツールの修正2コミットをfeature/day12へ引き継いでいます。各featureブランチは削除しません。
 
-**Day 12の商品管理画面・コマンド・記事は2026-12-02にレビュー承認済みです。** 商品一覧・登録・編集・無効化・再有効化、入力エラー、再送・版競合を扱います。[画面仕様](docs/PRODUCT_UI.md)、[動作確認と各コマンド](docs/DAY12_COMMANDS.md)、[検証・レビュー記録](docs/DAY12_REVIEW.md)、[記事](qiita/day12-product-management-ui.md)を参照してください。承認対象は2789582で、PRの作成・mainへのマージは未完了です。Day 13は開始指示まで着手しません。
+**Day 12の商品管理画面・コマンド・記事は2026-12-02にレビュー承認済みです。** 商品一覧・登録・編集・無効化・再有効化、入力エラー、再送・版競合を扱います。[画面仕様](docs/PRODUCT_UI.md)、[動作確認と各コマンド](docs/DAY12_COMMANDS.md)、[検証・レビュー記録](docs/DAY12_REVIEW.md)、[記事](qiita/day12-product-management-ui.md)を参照してください。承認対象は2789582で、feature/day12はGitHubへpush済みです。PRの作成・mainへのマージは未完了です。Day 13は開始指示まで着手しません。
 
 ## 目指す機能
 
