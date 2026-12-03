@@ -31,7 +31,7 @@ Next.js、Python、ローカルAWSエミュレーター、AWSを使用した売�
 - Day 9は2026-11-08にレビュー承認済み（対象d57e8e6）。PR #8でmainへマージし、main/day09はee5e45188d6a5b3439bbb9c8ac29dedc06bd466c、feature/day09は4c88c98を保持。確認記録はdocs/DAY9_REVIEW.md。
 - Day 10は2026-11-22にレビュー承認済み（対象64b0db7）。PR #9でmainへマージし、main/day10は6196a4eb6cea52c063939df9e27facac3e8d7d1b、feature/day10は4833e7fを保持。確認記録はdocs/DAY10_REVIEW.md。
 - Day 11は2026-11-30に記事レビュー完了と次回開始の指示を確認。PR #10でmainへマージ済み（205452d）。ローカルmainを同コミットへ同期し、注釈day11タグのpushも2026-12-02に確認済み。PRに含まれなかった検証ツール修正521cf7d・記録0116e57は、feature/day12へ保全して引き継いだ。day11タグは修正を含まない。詳細はdocs/DAY11_REVIEW.md。
-- Day 12の商品管理画面・コマンド・記事は2026-12-02にユーザーレビュー承認済み（対象2789582）。feature/day12の基点はmain 205452d。feature/day12はpush済み。PRは未作成で、ブラウザーでのPR作成・マージを進める。仕様はdocs/PRODUCT_UI.md、手順はdocs/DAY12_COMMANDS.md、結果はdocs/DAY12_REVIEW.md。Day 13はPRマージと別途開始指示まで着手しない。MiniStack表記修正のdocs/publication-20261130は別のレビュー対象で、この承認に含めない。
+- Day 12は2026-12-02にレビュー承認され、[PR #11](https://github.com/hirolisberger/sales-manager-dashboard/pull/11)でmainへマージ済み（23a0e1a）。[day12タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day12)も同マージへ作成・push済み。feature/day12は保持する。Day 13は開始指示を受けてfeature/day13で実装し、売上登録画面・手順・記事をレビュー待ちとした。 仕様はdocs/SALE_UI.md、手順はdocs/DAY13_COMMANDS.md、結果はdocs/DAY13_REVIEW.md。Day 14は承認・PRマージと別途開始指示まで進めない。MiniStack表記修正のdocs/publication-20261130は独立したレビュー対象で、このDayに含めない。
 - 全25日分の計画は `docs/ROADMAP.md`、実際の状況は `docs/PROGRESS.md` を正とする。
 - 計画の記載や公開予定日の到来を、開発・承認・公開の完了として扱わない。
 

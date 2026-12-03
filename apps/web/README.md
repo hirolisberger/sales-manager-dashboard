@@ -1,6 +1,6 @@
 # 売上管理のNext.js画面
 
-Day 11では共通レイアウト・ナビゲーション・商品3件の参照・API接続確認と、読込中/空結果/通信失敗/更新を実装した。Day 12では商品一覧・登録・編集・無効化・再有効化と、入力エラー・再送・競合対応を追加した。売上入力・集計・認証の画面は後続Day。
+Day 11では共通レイアウト・ナビゲーション・商品3件の参照・API接続確認と、読込中/空結果/通信失敗/更新を実装した。Day 12では商品一覧・登録・編集・無効化・再有効化と、入力エラー・再送・競合対応を追加した。Day 13では計上日・複数明細・金額プレビュー・登録・再送の画面を追加した。売上検索・詳細・集計・認証の画面は後続Day。
 
 プロジェクトルートから、Node.js 24.22.2を選択したターミナルで実行する。
 
@@ -14,3 +14,5 @@ API_BASE_URLはNext.jsサーバー専用で、Day 11はloopbackのHTTPだけを�
 testはNode標準テスト、lintはBiome、typecheckはtsc、本番build/startもnpm scriptsで実行する。依存バージョンはpackage-lock.jsonで固定する。参照はServer Components、変更は同一originのRoute HandlerからAPIを呼び、ブラウザーへ接続先や秘密情報を公開しない。認証は未実装なのでローカル確認用として扱う。
 
 Day 12の手順は[DAY12_COMMANDS.md](../../docs/DAY12_COMMANDS.md)、画面仕様は[PRODUCT_UI.md](../../docs/PRODUCT_UI.md)、検証は[DAY12_REVIEW.md](../../docs/DAY12_REVIEW.md)。ブラウザーで/productsから操作できる。
+
+Day 13の手順は[DAY13_COMMANDS.md](../../docs/DAY13_COMMANDS.md)、画面仕様は[SALE_UI.md](../../docs/SALE_UI.md)、検証は[DAY13_REVIEW.md](../../docs/DAY13_REVIEW.md)。ブラウザーで/sales/newから操作できる。BigIntを使うためTypeScriptのtargetはES2020。依存とロックは変更していない。

@@ -141,38 +141,40 @@ export function createProductClient(
       throw new ProductApiError("response", response.status, requestId);
     return { product: value, etag };
   }
-  return {
-    async list(
-      active: ActiveFilter,
-      cursor?: string,
-    ): Promise<{ items: Product[]; next_cursor: string | null }> {
-      const query = new URLSearchParams({ limit: "10" });
-      if (active !== "all") query.set("is_active", active);
-      if (cursor) query.set("cursor", cursor);
-      const { value, response, requestId } = await request(
-        `/products?${query}`,
-      );
-      if (
-        response.status !== 200 ||
-        !object(value) ||
-        !Array.isArray(value.items) ||
-        value.items.length > 10 ||
-        !value.items.every(isProduct) ||
-        (active !== "all" &&
-          value.items.some((item) => item.is_active !== (active === "true"))) ||
-        !(
-          value.next_cursor === null ||
-          (typeof value.next_cursor === "string" &&
-            value.next_cursor.length > 0 &&
-            value.next_cursor.length <= 4096)
-        )
+  async function listPage(
+    active: ActiveFilter,
+    cursor: string | undefined,
+    limit: 10 | 100,
+  ): Promise<{ items: Product[]; next_cursor: string | null }> {
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (active !== "all") query.set("is_active", active);
+    if (cursor) query.set("cursor", cursor);
+    const { value, response, requestId } = await request(`/products?${query}`);
+    if (
+      response.status !== 200 ||
+      !object(value) ||
+      !Array.isArray(value.items) ||
+      value.items.length > limit ||
+      !value.items.every(isProduct) ||
+      (active !== "all" &&
+        value.items.some((item) => item.is_active !== (active === "true"))) ||
+      !(
+        value.next_cursor === null ||
+        (typeof value.next_cursor === "string" &&
+          value.next_cursor.length > 0 &&
+          value.next_cursor.length <= 4096)
       )
-        throw new ProductApiError("response", response.status, requestId);
-      return {
-        items: value.items,
-        next_cursor: value.next_cursor as string | null,
-      };
-    },
+    )
+      throw new ProductApiError("response", response.status, requestId);
+    return {
+      items: value.items,
+      next_cursor: value.next_cursor as string | null,
+    };
+  }
+  return {
+    list: (active: ActiveFilter, cursor?: string) =>
+      listPage(active, cursor, 10),
+    listActiveOptions: (cursor?: string) => listPage("true", cursor, 100),
     get: (id: string) => snapshot(`/products/${encodeURIComponent(id)}`),
     create: (body: ProductCreate, key: string) =>
       snapshot("/products", "POST", body, { "Idempotency-Key": key }),

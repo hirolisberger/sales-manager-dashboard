@@ -94,7 +94,7 @@ export default async function Home() {
         )}
       </section>
       <p className="workspace-note">
-        商品の登録・編集は商品管理から行えます。売上の入力画面は準備中です。
+        商品管理で商品を準備し、売上登録から販売した商品を入力できます。
       </p>
     </>
   );
