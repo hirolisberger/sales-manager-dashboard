@@ -2,7 +2,7 @@
 
 確認日2026-11-30（Asia/Tokyo）。基点mainは205452dce4c5b931d56cf08416e60972772a4f28（PR #10）。ユーザーのDay 11記事レビュー完了と、次の記事作成指示を受けてfeature/day12を作成した。
 
-**Day 12は2026-12-02にコマンド・記事のユーザーレビュー承認済み。** 承認対象は2789582。feature/day12はpush済みで、ブラウザーでのPR作成とmainへのマージが残る。Day 13の実装とQiita操作は行っていない。
+**Day 12は2026-12-02にコマンド・記事のユーザーレビュー承認済み。** 承認対象は2789582。PR #11でmainへマージ済み、day12注釈タグもpush済み。以降は時点ごとの記録で、最新の完了結果は末尾を参照する。
 
 ## Day 11からの引継ぎとGit
 
@@ -114,3 +114,7 @@ MiniStack表記の公開前修正はdocs/publication-20261130に別途保持し�
 ユーザーのターミナルでの認証再設定・push後、GitHubのfeature/day12がa76064b135b7e6b88dc2d21089d7437c873f195cでローカルと一致することを確認した。origin/feature/day12の追跡も設定済み。day11タグも作成済みで、対象は205452d。GitHub公開APIでmain向けDay 12 PRは0件のため、作成済みとして扱わない。
 
 このpush結果と未反映だった記録の更新だけを別コミットにし、コード・設定・依存・記事本文・手順コマンドは変更しない。PR作成リンクは.cache/day12-pr-url.txt、本文は.cache/day12-pr-body.mdへ用意した。既定どおりユーザーがブラウザーでPRを作成し、承認済みの内容をCreate a merge commitでmainへマージする。day12タグはマージ結果の確認後に作成する。Day 13開始とQiita操作は別途の指示を待つ。
+
+## 2026-12-02：PR #11・day12タグの完了
+
+[PR #11](https://github.com/hirolisberger/sales-manager-dashboard/pull/11)は2026-12-02T22:59:07+09:00にマージ済み。マージコミット23a0e1a77878410ea488a9087e81261c662f3c37と承認済みfeature先端54345c2297ee7878d77559bf387fb190e026720fのツリー一致を確認した。ローカルmainをff-only同期し、同マージへday12注釈タグを作成・pushした。feature/day12は保持。ユーザーの次回開始指示によりfeature/day13を作成した。Day 12のコード・記事本文は変更せず、この完了記録だけをDay 13で補完する。Qiita操作は行っていない。
