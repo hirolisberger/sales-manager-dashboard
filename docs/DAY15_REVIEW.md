@@ -2,7 +2,7 @@
 
 確認日2026-12-06（Asia/Tokyo）。ユーザーがPR #13のマージと文書レビュー完了、Day 15開始を明示した。PR #13は2026-12-06T11:26:40+09:00にマージ済み、cf2b094dc4d773bb5f8a4ef4c713aebf5a0ac429。提出6a00fe5とツリーが一致し、ローカルmainをff-only同期、同マージへday14注釈タグを作成・pushした。feature/day14を保持し、同mainからfeature/day15を作成した。
 
-**Day 15は実装完了・レビュー待ち。** mainマージ・day15タグ・Day 16・Qiita操作は行わない。MiniStack表記修正の独立ブランチも今回に含めない。
+**Day 15はレビュー承認・mainマージ・day15タグのpush済み。** 以下の提出時点の検証内容は保持し、末尾に完了情報を追記する。Qiita操作は行わない。MiniStack表記修正の独立ブランチも今回に含めない。
 
 ## ファイルと内容
 
@@ -94,3 +94,7 @@ Next.jsのソースを変更していないため、画面のビルド/ブラウ
 ## レビュー提出対象
 
 実装・記事・検証の対象コミットは7f5bf06ee3921fd8df27181fa66ddf83a3f81cf2。対象ハッシュの記録だけを別コミットにする。feature/day15をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day15-pr-title.txt、day15-pr-body.md、day15-pr-url.txtに用意する。承認前のmainマージ・day15タグ・Day 16・Qiita操作は行わない。
+
+## 承認・PR・タグ（2026-12-06追記）
+
+ユーザーがPR #14の文書レビュー完了とDay 16開始を明示。承認対象7f5bf06ee3921fd8df27181fa66ddf83a3f81cf2、提出513c2f581b67652c72d62ba4cf191f6faa156dfa。[PR #14](https://github.com/hirolisberger/sales-manager-dashboard/pull/14)は2026-12-06T20:37:30+09:00にマージ済みで、マージf6e382c4a611fc7cfc57126fe75caa0682b8e66aは提出とツリー一致。ローカルmainをff-only同期し、同コミットへ注釈付き[day15タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day15)を作成・pushした。feature/day15を保持し、同mainからfeature/day16を作成。この追記は完了記録のみで、Day 15の実装・記事本文は変更しない。

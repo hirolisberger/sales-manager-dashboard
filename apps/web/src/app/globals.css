@@ -955,3 +955,129 @@ footer {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+.dashboard-filter {
+  margin-bottom: 24px;
+}
+.dashboard-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 24px 24px;
+}
+.dashboard-form .field {
+  margin: 0;
+}
+.dashboard-form .field select,
+.dashboard-form .field input {
+  width: 100%;
+}
+.dashboard-filter .dashboard-form .button {
+  justify-self: start;
+}
+.dashboard-period {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 24px 0 16px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.metric {
+  padding: 24px;
+  border-top: 3px solid var(--green);
+}
+.metric p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(1.4rem, 2.1vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.metric strong small {
+  font-size: 15px;
+  margin-left: 6px;
+}
+.panel.metric > span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.dashboard-trend,
+.dashboard-products {
+  margin-bottom: 24px;
+}
+.report-chart {
+  margin: 0;
+  padding: 12px 24px 24px;
+}
+.report-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+}
+.chart-scale {
+  font:
+    14px system-ui,
+    sans-serif;
+  fill: #50665c;
+}
+.chart-date {
+  font:
+    13px system-ui,
+    sans-serif;
+  fill: #50665c;
+}
+.report-chart figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.report-details summary {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.report-product-id {
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .dashboard-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .dashboard-form {
+    grid-template-columns: 1fr;
+    padding: 0 18px 20px;
+  }
+  .metric-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .metric {
+    padding: 20px;
+  }
+  .report-chart {
+    padding: 8px 12px 16px;
+    overflow-x: auto;
+  }
+  .report-chart svg {
+    min-width: 600px;
+  }
+}

@@ -22,7 +22,12 @@ export default async function Home() {
             日々の商品と売上を、ここから管理します。
           </p>
         </div>
-        <RefreshButton />
+        <div className="form-actions">
+          <Link href="/dashboard" prefetch={false} className="button secondary">
+            売上ダッシュボードへ
+          </Link>
+          <RefreshButton />
+        </div>
       </div>
       <section className="welcome-panel" aria-labelledby="welcome-title">
         <div>
