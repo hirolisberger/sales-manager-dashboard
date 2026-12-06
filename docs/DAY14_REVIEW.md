@@ -107,3 +107,7 @@ Day 13と共用するフォームの14項目を再確認する。最初の回帰
 公開64Markdown・相対リンク357件・シェル208ブロック、YAML/JSON構文、実Auth Tokenとの一致検査、個人情報パターン、私用3ファイルのGit除外、git diff --checkが成功。Gitleaks 8.30.1で公開候補186ファイルを検査し検出0件。検査用コピーは削除した。履歴全体を今回再監査した結果ではない。
 
 既存の接続記録・環境ファイルは退避時のハッシュ/権限と一致。検証専用Day 14テーブル0件、Chromeプロファイル・開発コピー削除、既存MiniStackがrunning/healthyのままであることを確認した。全ロック・Python API・API仕様YAML・Compose/infra・Day 0〜13記事本文は基点mainと差分なし。
+
+## レビュー提出対象
+
+実装・記事・検証の対象コミットは8fd3a166621498a2f69c5c5948b89712a103d40b。対象ハッシュの記録だけを別コミットにする。feature/day14をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day14-pr-title.txt、day14-pr-body.md、day14-pr-url.txtに用意する。承認前のmainマージ・day14タグ・Day 15・Qiita操作は行わない。
