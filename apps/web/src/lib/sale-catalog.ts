@@ -9,6 +9,7 @@ export async function readSaleCatalog(
   read: (
     cursor?: string,
   ) => Promise<{ items: Product[]; next_cursor: string | null }>,
+  activeOnly = true,
 ): Promise<Product[]> {
   const items: Product[] = [];
   const ids = new Set<string>();
@@ -18,7 +19,8 @@ export async function readSaleCatalog(
   for (let page = 0; page < 11; page++) {
     const result = await read(cursor);
     for (const item of result.items) {
-      if (!item.is_active || ids.has(item.id)) throw new CatalogError();
+      if ((activeOnly && !item.is_active) || ids.has(item.id))
+        throw new CatalogError();
       ids.add(item.id);
       items.push(item);
       if (items.length > 1000) throw new CatalogError();
