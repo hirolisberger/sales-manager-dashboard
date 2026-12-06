@@ -5,7 +5,7 @@
 - この表は計画であり、実施・承認・公開の実績ではない。個人用台帳はローカル専用の `docs/PROGRESS.md` で管理し、共有する状態はREADME・各Dayの確認記録・PRに残す。
 - 各記事のタイトル・概要案は [ARTICLE_PLAN.md](ARTICLE_PLAN.md) にまとめる。この表では開発テーマ・成果物・確認項目を管理する。
 - 業務要件は [REQUIREMENTS.md](REQUIREMENTS.md)、概要は [README.md](../README.md) を参照する。小規模店舗・管理者のみ・税込整数円・整数数量を基本とし、日別・月別の集計切り替えと過去の売上参照を対象とする。
-- Day 13は2026-12-06にユーザーがPR・文書のレビュー完了を明示。[PR #12](https://github.com/hirolisberger/sales-manager-dashboard/pull/12)でmainへマージ済み（1baf788）。[day13タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day13)も同マージへ作成・push済み。feature/day13を保持し、同mainからfeature/day14を作成した。Day 14の検索・詳細・訂正・取消の画面と記事はレビュー待ち。
+- Day 14は2026-12-06にユーザーがマージ・文書レビュー完了を明示。[PR #13](https://github.com/hirolisberger/sales-manager-dashboard/pull/13)でmainへマージ済み（cf2b094）。[day14タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day14)も同マージへ作成・push済み。feature/day14を保持し、同mainからfeature/day15を作成した。Day 15の日別・月別・商品別集計APIと記事はレビュー待ち。
 - 開発は毎日行う必要はなく、ユーザーの都合に合わせて進める。1回の作業は原則一つのDayを対象とし、実装・設定・設計などの成果物とMarkdown記事をセットで作成する。
 - 各Dayで検証を終えたらレビュー待ちにして停止する。対象Dayへの明示的な「レビューOK」とmainへのマージを経て、次のDayへ進む。
 - 次のDayへの着手には実装完了、必要な動作確認、記事Markdownの完成、レビュー承認が必要。Qiitaへの投稿・予約登録・公開完了は条件に含めない。修正指示はコードと記事の両方に反映する。
@@ -92,4 +92,6 @@ Day 12の成果物は[商品画面仕様](PRODUCT_UI.md)、[コマンド解説](
 
 Day 13の成果物は[売上登録画面仕様](SALE_UI.md)、[コマンド解説](DAY13_COMMANDS.md)、[確認記録](DAY13_REVIEW.md)、[記事](../qiita/day13-sales-registration-form.md)。商品選択・複数明細・金額プレビュー・登録と再送を扱う。Day 13はPR #12・day13タグで完了。
 
-Day 14の成果物は[売上管理画面仕様](SALE_MANAGEMENT_UI.md)、[コマンド解説](DAY14_COMMANDS.md)、[確認記録](DAY14_REVIEW.md)、[記事](../qiita/day14-sales-management-ui.md)。検索・詳細・履歴・訂正・取消を扱う。Day 15へはまだ進めない。
+Day 14の成果物は[売上管理画面仕様](SALE_MANAGEMENT_UI.md)、[コマンド解説](DAY14_COMMANDS.md)、[確認記録](DAY14_REVIEW.md)、[記事](../qiita/day14-sales-management-ui.md)。検索・詳細・履歴・訂正・取消を扱う。Day 14はPR #13・day14タグで完了。
+
+Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 16へはまだ進めない。

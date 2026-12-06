@@ -1321,6 +1321,11 @@ paths:
     get:
       operationId: salesReport
       summary: 指定期間の日別・月別集計
+      description: >-
+        Day 15実装。confirmedの最新版だけを対象に、対象明細の金額・数量と
+        売上IDを重複除外した件数を返す。期間の空バケットを0で補い、日付昇順。
+        group_by=monthも指定期間内だけを集計する。処理予算超過は503、
+        安全な整数上限超過は422。複数ページの同一時点性は保証しない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -1438,6 +1443,11 @@ paths:
     get:
       operationId: productReport
       summary: 商品ID別の数量・売上・売上件数
+      description: >-
+        Day 15実装。confirmedの対象明細を商品ID昇順で返す。
+        同一商品が複数明細でも商品行のsale_countは売上ごとに1件。
+        全体sale_countは商品行の件数の単純合計ではない。対象商品0件ならrowsは空。
+        1要求の上限は1000 Query・50000売上・1000商品。途中結果は返さない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -2229,6 +2239,7 @@ components:
           maximum: 9007199254740991
         rows:
           type: array
+          maxItems: 366
           items:
             type: object
             additionalProperties: false
@@ -2285,6 +2296,7 @@ components:
           maximum: 9007199254740991
         rows:
           type: array
+          maxItems: 1000
           items:
             type: object
             additionalProperties: false

@@ -1,12 +1,12 @@
 # Day 4：API仕様書
 
-Day 4の設計は2026-10-30に承認済み（対象21307cc）。正本はYAML形式の[OpenAPI 3.1.0](contracts/openapi.yaml)。Day 5でhealth・共通エラー、Day 7で商品4操作、Day 8で売上登録、Day 9で検索・詳細、Day 10で訂正・取消・履歴を実装した。操作ごとのルールは[商品](PRODUCT_API.md)・[売上登録](SALE_REGISTRATION.md)・[売上検索](SALE_QUERIES.md)・[訂正取消](SALE_CHANGES.md)を参照。[保存設計](DATA_MODEL.md)、[架空データ](examples/day04-fixtures.json)、[API基盤](API_FOUNDATION.md)も参照する。
+Day 4の設計は2026-10-30に承認済み（対象21307cc）。正本はYAML形式の[OpenAPI 3.1.0](contracts/openapi.yaml)。Day 5でhealth・共通エラー、Day 7で商品4操作、Day 8で売上登録、Day 9で検索・詳細、Day 10で訂正・取消・履歴、Day 15で日別/月別・商品別集計を実装した。操作ごとのルールは[商品](PRODUCT_API.md)・[売上登録](SALE_REGISTRATION.md)・[売上検索](SALE_QUERIES.md)・[訂正取消](SALE_CHANGES.md)を参照。[保存設計](DATA_MODEL.md)、[架空データ](examples/day04-fixtures.json)、[API基盤](API_FOUNDATION.md)も参照する。
 
 仕様の編集対象は`docs/contracts/openapi.yaml`に統一し、JSON版は置かない。検証スクリプトはPyYAML 6.0.3の`yaml.safe_load`で読み込み、同じOpenAPI・JSON Schema検証へ渡す。HTTP応答コードのキー（例`'200'`）や型名`'null'`は文字列として引用符を保つ。転記時にYAMLの数値・nullへ変換しない。[PyYAML公式資料](https://pyyaml.org/wiki/PyYAMLDocumentation)
 
 ## エンドポイント
 
-Day 10までにhealth・商品4操作・売上6操作の11操作を実装済み。[訂正・取消仕様](SALE_CHANGES.md)と[確認記録](DAY10_REVIEW.md)を参照する。以下の全15操作は最終設計で、集計・CSVジョブ4操作と認証はまだ実装していない。
+Day 15までにhealth・商品4操作・売上6操作・集計2操作の13操作を実装済み。[集計仕様](REPORTS.md)と[確認記録](DAY15_REVIEW.md)を参照する。以下の全15操作のうち、CSVジョブ2操作と認証は未実装。
 
 | メソッド・パス | 用途・成功応答 |
 | --- | --- |
@@ -95,7 +95,7 @@ detailsの各要素は`path`、`code`、`message`。内部スタック、トー�
 
 受付時は検索条件を固定し202を返す。queued → running → completed/failedを想定し、完了時だけ期限付きdownload_url/expires_atを設定する。出力内容は明細単位、対象条件・生成日時を記録する。同時更新で整合性を保てなかった場合の再試行・失敗、URL期限とジョブ保持期間はDay 17で確定する。スキーマだけでは状態とnull項目の相関を保証しないため、ワーカーの検証も追加する。
 
-Day 10時点のHTTP実装はhealth・商品4操作・売上登録/検索/詳細/訂正/取消/履歴の11操作。X-Request-ID、版条件、初回応答の再送、商品・売上・履歴の署名付き継続に対応。集計・認証・非同期ワーカー・S3 URLは未実装。YAMLのBearerAuthは最終設計で、商品・売上APIはlocal/test専用、awsモードではSDK生成前に拒否する。
+Day 15時点のHTTP実装はhealth・商品4操作・売上6操作・集計2操作の13操作。集計はconfirmedの最新版だけを対象に、予算と整数上限を検証する。認証・CSVワーカー・S3 URLは未実装。YAMLのBearerAuthは最終設計で、商品・売上・集計APIはlocal/test専用、awsモードではSDK生成前に拒否する。
 
 ## 検証資料
 
@@ -104,3 +104,5 @@ Day 10時点のHTTP実装はhealth・商品4操作・売上登録/検索/詳細/
 ## Day 11の参照画面
 
 [画面基盤](WEB_FOUNDATION.md)は既存のGET /health・GET /products?is_active=true&limit=3を使う。API仕様YAML・Python実装の変更はない。TypeScriptの型と表示対象フィールドの実行時検証を組み合わせ、通信失敗を画面の状態として扱う。
+
+Day 15の集計では1,000 Query・50,000売上・商品別1,000種類を上限とする。空バケットを補い、商品別件数と全体件数を区別する。処理予算超過や同一IDの二重出現は503、整数上限超過は422で部分結果を返さない。詳細は[REPORTS.md](REPORTS.md)。

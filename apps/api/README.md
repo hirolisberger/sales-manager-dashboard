@@ -36,3 +36,5 @@ CLIは`127.0.0.1`だけで待ち受けます。`--port 8001`でポートを変�
 訂正・取消・履歴の仕様は[SALE_CHANGES.md](../../docs/SALE_CHANGES.md)、全コマンド解説は[DAY10_COMMANDS.md](../../docs/DAY10_COMMANDS.md)、結果は[DAY10_REVIEW.md](../../docs/DAY10_REVIEW.md)を参照してください。
 
 Day 11の[Next.js画面](../../docs/WEB_FOUNDATION.md)は、このAPIのhealthと有効商品の先頭3件を参照します。[起動手順](../../docs/DAY11_COMMANDS.md)では確認専用テーブルを使い、PythonとNext.jsを別ターミナルで起動します。
+
+Day 15でGET /reports/sales・GET /reports/productsを追加した。仕様は[REPORTS.md](../../docs/REPORTS.md)、準備・curl・自動試験は[DAY15_COMMANDS.md](../../docs/DAY15_COMMANDS.md)、結果は[DAY15_REVIEW.md](../../docs/DAY15_REVIEW.md)。認証前のlocal/test専用で、集計画面は後続Day。

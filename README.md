@@ -2,9 +2,9 @@
 
 小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
 
-Day 0〜13はレビュー承認・mainへのマージ済みです。Day 13は[PR #12](https://github.com/hirolisberger/sales-manager-dashboard/pull/12)でマージし、基点は1baf788です。[day13タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day13)も同マージへ作成・push済みです。各featureブランチは保持します。
+Day 0〜14はレビュー承認・mainへのマージ済みです。Day 14は[PR #13](https://github.com/hirolisberger/sales-manager-dashboard/pull/13)でマージし、基点はcf2b094です。[day14タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day14)も同マージへ作成・push済みです。各featureブランチは保持します。
 
-**Day 14の売上検索・詳細・訂正・取消の画面と記事は実装完了、レビュー待ちです。** [画面仕様](docs/SALE_MANAGEMENT_UI.md)、[動作確認とコマンド](docs/DAY14_COMMANDS.md)、[検証・レビュー記録](docs/DAY14_REVIEW.md)、[記事](qiita/day14-sales-management-ui.md)を参照してください。版競合・履歴・同じ要求の再送を扱います。Day 15は承認・マージ後の開始指示を待ち、Qiita操作も別途の指示で行います。
+**Day 15の日別・月別・商品別集計APIと記事は実装完了、レビュー待ちです。** [集計仕様](docs/REPORTS.md)、[動作確認と各コマンド](docs/DAY15_COMMANDS.md)、[検証・レビュー記録](docs/DAY15_REVIEW.md)、[記事](qiita/day15-sales-aggregation-api.md)を参照してください。訂正後の最新版・取消除外・件数とゼロ補完を扱います。集計の画面はDay 16です。Day 16は承認・マージ後の開始指示を待ち、Qiita操作も別途の指示で行います。
 
 ## 目指す機能
 
@@ -92,6 +92,9 @@ AdventCalendar_2026/
     │   ├── SALE_CHANGES.md # Day 10の訂正・取消・履歴仕様
     │   ├── DAY10_COMMANDS.md # Day 10の全コマンド解説
     │   ├── DAY10_REVIEW.md # Day 10の検証とレビュー項目
+    │   ├── REPORTS.md # Day 15の集計API仕様
+    │   ├── DAY15_COMMANDS.md # Day 15の起動・各コマンド解説
+    │   ├── DAY15_REVIEW.md # Day 15の検証とレビュー項目
     │   ├── SALE_MANAGEMENT_UI.md # Day 14の売上検索・変更画面仕様
     │   ├── DAY14_COMMANDS.md # Day 14の起動・各コマンド解説
     │   ├── DAY14_REVIEW.md # Day 14の検証とレビュー項目
@@ -120,7 +123,8 @@ AdventCalendar_2026/
         ├── day11-nextjs-layout-and-api-client.md # Qiita向けDay 11記事
         ├── day12-product-management-ui.md # Qiita向けDay 12記事
         ├── day13-sales-registration-form.md # Qiita向けDay 13記事
-        └── day14-sales-management-ui.md # Qiita向けDay 14記事
+        ├── day14-sales-management-ui.md # Qiita向けDay 14記事
+        └── day15-sales-aggregation-api.md # Qiita向けDay 15記事
 ```
 
 `AdventCalendar_2026/` の直下にある `sales-manager-dashboard/` が、プロジェクトとGitのルートです。これまでの成果物と `.git` をすべてこの中に移動しました。今後作成するソースコード、記事、設定、ドキュメントもこの中に配置します。
@@ -166,7 +170,7 @@ featureブランチはpush後にGitHubから確認でき、マージ後も原則
 
 各Dayの完了報告には、実装内容、変更ファイル、テスト・動作確認結果、記事保存先、レビュー確認項目、未解決事項、次のDayへ進める状態かどうかを記載します。
 
-Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #12マージ済みmain 1baf788から作成したfeature/day14です。Day 14はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
+Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #13マージ済みmain cf2b094から作成したfeature/day15です。Day 15はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
 
 GitHubの接続先は [hirolisberger/sales-manager-dashboard](https://github.com/hirolisberger/sales-manager-dashboard) です。承認済みのDay 0資料・記事を含むmainの初回pushを完了し、ローカルとGitHub側のコミットID一致を確認しています。個人環境の認証・復旧記録はローカル資料で管理し、公開リポジトリには含めません。
 
