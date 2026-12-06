@@ -5,13 +5,14 @@ import subprocess
 import botocore.configloader
 import botocore.credentials
 import pytest
-from sales_manager_api.aws import dynamodb_client
+from sales_manager_api.aws import dynamodb_client, s3_client
 from sales_manager_api.settings import Settings
 
 
+@pytest.mark.parametrize("factory", [dynamodb_client, s3_client])
 @pytest.mark.parametrize("mode", ["local", "test"])
 def test_local_client_ignores_personal_settings_and_does_not_change_environment(
-    monkeypatch, tmp_path, mode
+    monkeypatch, tmp_path, mode, factory
 ):
     private = tmp_path / "personal.ini"
     private.write_text("this is intentionally invalid private configuration")
@@ -24,6 +25,7 @@ def test_local_client_ignores_personal_settings_and_does_not_change_environment(
         "AWS_SECRET_ACCESS_KEY": "private-marker",
         "AWS_SESSION_TOKEN": "private-marker",
         "AWS_ENDPOINT_URL_DYNAMODB": "https://example.invalid",
+        "AWS_ENDPOINT_URL_S3": "https://example.invalid",
         "HTTPS_PROXY": "http://example.invalid:9999",
         "AWS_USE_FIPS_ENDPOINT": "true",
         "AWS_USE_DUALSTACK_ENDPOINT": "true",
@@ -46,10 +48,12 @@ def test_local_client_ignores_personal_settings_and_does_not_change_environment(
     monkeypatch.setattr(socket.socket, "connect", forbidden)
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     before = dict(os.environ)
-    client = dynamodb_client(Settings(APP_ENV=mode))
+    client = factory(Settings(APP_ENV=mode))
     try:
         assert client.meta.endpoint_url == "http://127.0.0.1:4566"
         assert client.meta.config.proxies == {}
+        if factory is s3_client:
+            assert client.meta.config.s3["addressing_style"] == "path"
         credentials = client._request_signer._credentials
         assert credentials.access_key == credentials.secret_key == "test"
         assert not credentials.token

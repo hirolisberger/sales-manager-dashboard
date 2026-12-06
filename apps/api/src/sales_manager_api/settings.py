@@ -43,6 +43,11 @@ class Settings(BaseSettings):
         validation_alias="DYNAMODB_TABLE",
         pattern=r"^[A-Za-z0-9_.-]{3,255}$",
     )
+    s3_export_bucket: str = Field(
+        default="sales-manager-local-exports",
+        validation_alias="S3_EXPORT_BUCKET",
+        pattern=r"^sales-manager-(?:local|test)-[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$",
+    )
     store_id: str = Field(
         default="demo", validation_alias="STORE_ID", pattern=r"^[a-z0-9-]{1,32}$"
     )
@@ -77,5 +82,5 @@ def load_settings(env_file: Path | None = None) -> Settings:
     except ValueError, OSError:
         raise ConfigurationError(
             "設定を読み込めません。指定ファイルとAPP_ENV・LOG_LEVEL・"
-            "AWS_REGION・AWS_ENDPOINT_URL・DYNAMODB_TABLE・STORE_IDを確認してください。"
+            "AWS_REGION・AWS_ENDPOINT_URL・DYNAMODB_TABLE・STORE_ID・S3_EXPORT_BUCKETを確認してください。"
         ) from None

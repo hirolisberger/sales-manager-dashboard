@@ -14,7 +14,8 @@ export function Navigation() {
           { href: "/sales/new", label: "売上登録", mark: "03" },
           { href: "/sales", label: "売上検索", mark: "04" },
           { href: "/dashboard", label: "売上集計", mark: "05" },
-          { href: "/connection", label: "接続確認", mark: "06" },
+          { href: "/exports", label: "CSV出力", mark: "06" },
+          { href: "/connection", label: "接続確認", mark: "07" },
         ].map(({ href, label, mark }) => (
           <li key={href}>
             <Link
@@ -40,7 +41,7 @@ export function Navigation() {
       </ul>
       <p className="nav-label upcoming-label">これから使える機能</p>
       <ul className="upcoming-list">
-        {["CSV出力"].map((label) => (
+        {["ログイン"].map((label) => (
           <li key={label}>
             <span>{label}</span>
             <span className="upcoming-tag">準備中</span>

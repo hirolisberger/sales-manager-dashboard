@@ -20,3 +20,5 @@ Day 13の手順は[DAY13_COMMANDS.md](../../docs/DAY13_COMMANDS.md)、画面仕�
 Day 14の手順は[DAY14_COMMANDS.md](../../docs/DAY14_COMMANDS.md)、仕様は[SALE_MANAGEMENT_UI.md](../../docs/SALE_MANAGEMENT_UI.md)、検証は[DAY14_REVIEW.md](../../docs/DAY14_REVIEW.md)。/salesで検索し、詳細から訂正・取消へ進める。
 
 Day 16は/dashboardで期間・日別/月別・商品を選び、主要指標・推移・商品別売上を確認する。[手順](../../docs/DAY16_COMMANDS.md)、[画面仕様](../../docs/DASHBOARD.md)、[検証](../../docs/DAY16_REVIEW.md)を参照。
+
+Day 17は/exportsとダッシュボードからCSVを生成・ダウンロードする。[手順](../../docs/DAY17_COMMANDS.md)、[CSV仕様](../../docs/CSV_EXPORTS.md)、[検証](../../docs/DAY17_REVIEW.md)を参照。同じ要求の再試行と、新しい時点の再出力を分ける。

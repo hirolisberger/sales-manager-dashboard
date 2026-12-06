@@ -2,9 +2,9 @@
 
 小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
 
-Day 0〜15はレビュー承認・mainへのマージ済みです。Day 15は[PR #14](https://github.com/hirolisberger/sales-manager-dashboard/pull/14)でマージし、基点はf6e382cです。[day15タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day15)も同マージへ作成・push済みです。各featureブランチは保持します。
+Day 0〜16はレビュー承認・mainへのマージ済みです。Day 16は[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)でマージし、基点は735311fです。[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を同マージへ作成・push済みです。各featureブランチは保持します。
 
-**Day 16のダッシュボードと記事は実装完了、レビュー待ちです。** [画面仕様](docs/DASHBOARD.md)、[動作確認と各コマンド](docs/DAY16_COMMANDS.md)、[検証・レビュー記録](docs/DAY16_REVIEW.md)、[記事](qiita/day16-sales-dashboard.md)を参照してください。/dashboardで期間・日別/月別・商品を選び、金額・件数・数量、推移と商品別の内訳を表示します。Day 17とQiita操作は別途の指示で行います。
+**Day 17のCSV出力と記事は実装完了、レビュー待ちです。** [CSV仕様](docs/CSV_EXPORTS.md)、[各コマンドと動作確認](docs/DAY17_COMMANDS.md)、[検証・レビュー記録](docs/DAY17_REVIEW.md)、[記事](qiita/day17-csv-export-and-s3.md)を参照してください。ダッシュボードと/exportsから期間・商品を指定し、CSVをMiniStackのS3へ保存して取得できます。Day 18とQiita操作は別途の指示で行います。
 
 ## 目指す機能
 
@@ -92,6 +92,9 @@ AdventCalendar_2026/
     │   ├── SALE_CHANGES.md # Day 10の訂正・取消・履歴仕様
     │   ├── DAY10_COMMANDS.md # Day 10の全コマンド解説
     │   ├── DAY10_REVIEW.md # Day 10の検証とレビュー項目
+    │   ├── CSV_EXPORTS.md # Day 17のCSV/S3仕様
+    │   ├── DAY17_COMMANDS.md # Day 17の手動・自動確認
+    │   ├── DAY17_REVIEW.md # Day 17の検証とレビュー
     │   ├── DASHBOARD.md # Day 16の集計画面仕様
     │   ├── DAY16_COMMANDS.md # Day 16の手動・自動確認
     │   ├── DAY16_REVIEW.md # Day 16の検証とレビュー
@@ -128,7 +131,8 @@ AdventCalendar_2026/
         ├── day13-sales-registration-form.md # Qiita向けDay 13記事
         ├── day14-sales-management-ui.md # Qiita向けDay 14記事
         ├── day15-sales-aggregation-api.md # Qiita向けDay 15記事
-        └── day16-sales-dashboard.md # Qiita向けDay 16記事
+        ├── day16-sales-dashboard.md # Qiita向けDay 16記事
+        └── day17-csv-export-and-s3.md # Qiita向けDay 17記事
 ```
 
 `AdventCalendar_2026/` の直下にある `sales-manager-dashboard/` が、プロジェクトとGitのルートです。これまでの成果物と `.git` をすべてこの中に移動しました。今後作成するソースコード、記事、設定、ドキュメントもこの中に配置します。
@@ -174,7 +178,7 @@ featureブランチはpush後にGitHubから確認でき、マージ後も原則
 
 各Dayの完了報告には、実装内容、変更ファイル、テスト・動作確認結果、記事保存先、レビュー確認項目、未解決事項、次のDayへ進める状態かどうかを記載します。
 
-Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #14マージ済みmain f6e382cから作成したfeature/day16です。Day 16はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
+Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #15マージ済みmain 735311fから作成したfeature/day17です。Day 17はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
 
 GitHubの接続先は [hirolisberger/sales-manager-dashboard](https://github.com/hirolisberger/sales-manager-dashboard) です。承認済みのDay 0資料・記事を含むmainの初回pushを完了し、ローカルとGitHub側のコミットID一致を確認しています。個人環境の認証・復旧記録はローカル資料で管理し、公開リポジトリには含めません。
 

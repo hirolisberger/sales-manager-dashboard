@@ -114,13 +114,19 @@ class ContractChecks(unittest.TestCase):
             "ExportJob",
             {
                 "job_id": FIXTURES["ids"]["s1"],
-                "status": "queued",
+                "status": "completed",
                 "criteria": {"start_date": "2026-12-01", "end_date": "2026-12-31"},
                 "created_at": FIXTURES["reference_now"],
-                "completed_at": None,
-                "download_url": None,
-                "expires_at": None,
-                "error_code": None,
+                "completed_at": FIXTURES["reference_now"],
+                "download_url": "/exports/" + FIXTURES["ids"]["s1"] + "/download",
+                "filename": "sales-" + FIXTURES["ids"]["s1"] + ".csv",
+                "expires_at": "2027-01-06T00:00:00Z",
+                "row_count": 0,
+                "amount_yen": 0,
+                "sale_count": 0,
+                "quantity": 0,
+                "byte_size": 100,
+                "sha256": "0" * 64,
             },
         )
 
@@ -132,8 +138,8 @@ class ContractChecks(unittest.TestCase):
             for method, op in path.items()
             if method in {"get", "post", "patch"}
         ]
-        self.assertEqual(len(operations), 15)
-        self.assertEqual(len({op["operationId"] for op in operations}), 15)
+        self.assertEqual(len(operations), 16)
+        self.assertEqual(len({op["operationId"] for op in operations}), 16)
         for path, methods in SPEC["paths"].items():
             for method, op in methods.items():
                 if method not in {"post", "patch"}:

@@ -1,9 +1,9 @@
-# OpenAPIの正本。設計の変更はこのYAMLへ反映する。
 openapi: 3.1.0
 info:
   title: Sales Manager API
   version: 0.1.0
-  description: 開発用のAPI仕様書。Day 10までにhealth・商品4操作・売上登録/検索/詳細/訂正/取消/履歴の11操作を実装。集計・CSV・認証は後続Day。BearerAuthはDay 19の最終設計で、商品・売上APIはlocal/test専用。
+  description: Day 17までのhealth・商品・売上・集計・CSVの16操作を実装。CSVは上限付きの同期生成で201を返し、S3の非公開オブジェクトをAPI経由で取得する。BearerAuthはDay
+    19の最終設計で、業務APIは現在local/test専用。
 servers:
 - url: http://127.0.0.1:8000
   description: Day 10のローカルAPI。health・商品4操作・売上6操作を実装。認証は未実装で、商品・売上APIはawsモードではSDK生成前に拒否する。
@@ -1321,11 +1321,8 @@ paths:
     get:
       operationId: salesReport
       summary: 指定期間の日別・月別集計
-      description: >-
-        Day 15実装。confirmedの最新版だけを対象に、対象明細の金額・数量と
-        売上IDを重複除外した件数を返す。期間の空バケットを0で補い、日付昇順。
-        group_by=monthも指定期間内だけを集計する。処理予算超過は503、
-        安全な整数上限超過は422。複数ページの同一時点性は保証しない。
+      description: Day 15実装。confirmedの最新版だけを対象に、対象明細の金額・数量と 売上IDを重複除外した件数を返す。期間の空バケットを0で補い、日付昇順。
+        group_by=monthも指定期間内だけを集計する。処理予算超過は503、 安全な整数上限超過は422。複数ページの同一時点性は保証しない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -1443,11 +1440,8 @@ paths:
     get:
       operationId: productReport
       summary: 商品ID別の数量・売上・売上件数
-      description: >-
-        Day 15実装。confirmedの対象明細を商品ID昇順で返す。
-        同一商品が複数明細でも商品行のsale_countは売上ごとに1件。
-        全体sale_countは商品行の件数の単純合計ではない。対象商品0件ならrowsは空。
-        1要求の上限は1000 Query・50000売上・1000商品。途中結果は返さない。
+      description: Day 15実装。confirmedの対象明細を商品ID昇順で返す。 同一商品が複数明細でも商品行のsale_countは売上ごとに1件。
+        全体sale_countは商品行の件数の単純合計ではない。対象商品0件ならrowsは空。 1要求の上限は1000 Query・50000売上・1000商品。途中結果は返さない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -1556,23 +1550,10 @@ paths:
   /exports/sales:
     post:
       operationId: createSalesExport
-      summary: CSV生成ジョブ（Day 17以降）
+      summary: 売上明細CSVを同期生成してS3に保存
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
-        '202':
-          description: 成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExportJob'
-          headers:
-            Idempotency-Replayed:
-              description: 元の成功応答の再送か。
-              schema:
-                type: boolean
-            X-Request-ID:
-              $ref: '#/components/headers/RequestId'
         '400':
           description: 不正なJSON・カーソル
           content:
@@ -1622,26 +1603,8 @@ paths:
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
-        '412':
-          description: If-Match不一致
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          headers:
-            X-Request-ID:
-              $ref: '#/components/headers/RequestId'
         '422':
           description: 入力・期間・日付の検証エラー
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          headers:
-            X-Request-ID:
-              $ref: '#/components/headers/RequestId'
-        '428':
-          description: If-Match必須
           content:
             application/json:
               schema:
@@ -1664,16 +1627,34 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '201':
+          description: 生成・保存と出力情報の確定完了（再送も201）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+          headers:
+            Idempotency-Replayed:
+              description: 元の成功応答の再送か。
+              schema:
+                type: boolean
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ExportRequest'
+      description: 有効な最新版のみ。1〜366日、最大10,000明細・2MiB。BOM付きUTF-8、CRLF、全項目引用。完成した出力情報を201で返す。同じ要求キー・同じ条件は最初の結果を再送し、異なる条件は409。S3とDynamoDBは一つのトランザクションではなく、成否不明時のS3オブジェクトが残る可能性がある。
   /exports/{job_id}:
     get:
       operationId: getExport
-      summary: CSV生成状態・期限付きURL（Day 17以降）
+      summary: 保存済みCSVの出力情報（取得可能期間24時間）
       parameters:
       - name: job_id
         in: path
@@ -1691,6 +1672,10 @@ paths:
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
         '400':
           description: 不正なJSON・カーソル
           content:
@@ -1724,11 +1709,11 @@ paths:
               $ref: '#/components/headers/RequestId'
         '404':
           description: 対象なし
-          content:
+          content: &id001
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          headers:
+          headers: &id002
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
         '409':
@@ -1782,6 +1767,145 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '410':
+          description: 取得期限経過。新しい要求キーで再出力する
+          content: *id001
+          headers: *id002
+      description: 店舗・操作者に属する出力だけを返す。生成後の売上訂正でファイルを変更しない。期限到達で410。download_urlはAPI内の固定した相対パスで、S3署名付きURLではない。
+  /exports/{job_id}/download:
+    get:
+      operationId: downloadSalesExport
+      summary: 保存済みCSVをAPI経由でダウンロード
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: サイズとSHA-256を検証したCSV。BOM付きUTF-8。
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: attachment; filename="sales-<job_id>.csv"
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Content-Type-Options:
+              schema:
+                type: string
+                const: nosniff
+            X-Export-SHA256:
+              schema:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '400':
+          description: 不正なJSON・カーソル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Bearer
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: 権限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '404':
+          description: 対象なし
+          content: &id003
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers: &id004
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: 業務または重複キーの競合
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '412':
+          description: If-Match不一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: 入力・期間・日付の検証エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '428':
+          description: If-Match必須
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: 処理予算超過・一時失敗。部分結果は返さない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '410':
+          description: 取得期限経過。新しい要求キーで再出力する
+          content: *id003
+          headers: *id004
+      description: 店舗・操作者に属する出力だけを返す。生成後の売上訂正でファイルを変更しない。期限到達で410。download_urlはAPI内の固定した相対パスで、S3署名付きURLではない。
 components:
   schemas:
     ProductCreate:
@@ -2337,44 +2461,63 @@ components:
           format: uuid
         status:
           type: string
-          enum:
-          - queued
-          - running
-          - completed
-          - failed
+          const: completed
         criteria:
           $ref: '#/components/schemas/ExportRequest'
         created_at:
           type: string
           format: date-time
         completed_at:
-          type:
-          - string
-          - 'null'
+          type: string
+          format: date-time
+        expires_at:
+          type: string
           format: date-time
         download_url:
-          type:
-          - string
-          - 'null'
-          format: uri
-        expires_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-        error_code:
-          type:
-          - string
-          - 'null'
+          type: string
+          format: uri-reference
+          pattern: ^/exports/[0-9a-f-]{36}/download$
+        filename:
+          type: string
+          pattern: ^sales-[0-9a-f-]{36}\.csv$
+        amount_yen:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        sale_count:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        row_count:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        byte_size:
+          type: integer
+          minimum: 1
+          maximum: 2097152
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
       required:
       - job_id
       - status
       - criteria
       - created_at
       - completed_at
-      - download_url
       - expires_at
-      - error_code
+      - download_url
+      - filename
+      - amount_yen
+      - sale_count
+      - quantity
+      - row_count
+      - byte_size
+      - sha256
     Error:
       type: object
       additionalProperties: false

@@ -157,3 +157,16 @@ uploads/
 # package-lock.json / pnpm-lock.yaml / yarn.lock / uv.lock / poetry.lock
 # .terraform.lock.hcl / sanitized *.example files / synthetic CSV fixtures
 # .gitignore cannot protect secrets already tracked by Git.
+
+# Next.js CSV route source files
+!/apps/web/src/app/exports/
+/apps/web/src/app/exports/*
+!/apps/web/src/app/exports/page.tsx
+!/apps/web/src/app/api/exports/
+/apps/web/src/app/api/exports/*
+!/apps/web/src/app/api/exports/route.ts
+!/apps/web/src/app/api/exports/\[id\]/
+/apps/web/src/app/api/exports/\[id\]/*
+!/apps/web/src/app/api/exports/\[id\]/download/
+/apps/web/src/app/api/exports/\[id\]/download/*
+!/apps/web/src/app/api/exports/\[id\]/download/route.ts
