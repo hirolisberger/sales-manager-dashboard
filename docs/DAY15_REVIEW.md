@@ -90,3 +90,7 @@ Next.jsのソースを変更していないため、画面のビルド/ブラウ
 公開68Markdown・相対リンク379件・シェル224ブロック、YAML/JSON構文、実Auth Token一致検査、個人情報パターン、私用3ファイルのGit除外、git diff --checkが成功。Gitleaks 8.30.1で今回の公開候補195ファイルを検査し検出0件。検査用コピーは削除した。履歴全体を今回再監査した結果ではない。
 
 既存の個人用接続・環境ファイルは退避時のハッシュ/権限と一致。一時Day 15テーブル0件、レビュー用テーブル保持とMiniStack running/healthyを確認。Next.js・依存/ロック・Compose/infra・Day 0〜14記事本文は基点mainとの差分なし。API仕様YAMLには集計の説明と最大行数を反映した。
+
+## レビュー提出対象
+
+実装・記事・検証の対象コミットは7f5bf06ee3921fd8df27181fa66ddf83a3f81cf2。対象ハッシュの記録だけを別コミットにする。feature/day15をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day15-pr-title.txt、day15-pr-body.md、day15-pr-url.txtに用意する。承認前のmainマージ・day15タグ・Day 16・Qiita操作は行わない。
