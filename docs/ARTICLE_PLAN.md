@@ -28,7 +28,7 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 15は2026-12-06にレビュー承認を受け、[PR #14](https://github.com/hirolisberger/sales-manager-dashboard/pull/14)でmainへマージ済み（f6e382c）。[day15タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day15)を同マージへ作成・pushし、feature/day15を保持した。同mainからfeature/day16を作成。Day 16の売上ダッシュボードと記事は実装完了・レビュー待ち。Day 17とQiita操作は別途の指示を待つ。
+Day 16は2026-12-06にレビュー承認を受け、[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)でmainへマージ済み（735311f）。[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を同マージへ作成・pushし、feature/day16を保持した。同mainからfeature/day17を作成。Day 17のCSV出力・S3保存・取得画面と記事は実装完了・レビュー待ち。Day 18とQiita操作は別途の指示を待つ。
 
 ## 本編25記事
 

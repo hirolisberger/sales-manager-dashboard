@@ -9,7 +9,7 @@ from botocore.session import Session as CoreSession
 from sales_manager_api.settings import Settings
 
 
-def dynamodb_client(settings: Settings):
+def _client(settings: Settings, service: str):
     local = settings.app_env in {"local", "test"}
     options = {
         "region_name": settings.aws_region,
@@ -36,6 +36,17 @@ def dynamodb_client(settings: Settings):
         # Real AWS uses the standard credential chain (e.g. an execution role).
         # No real AWS connection is made by the local management CLI.
         session = boto3.Session(region_name=settings.aws_region)
+    if service == "s3":
+        options["s3"] = {"addressing_style": "path"}
+        options["signature_version"] = "s3v4"
     return session.client(
-        "dynamodb", endpoint_url=settings.endpoint_url, config=Config(**options)
+        service, endpoint_url=settings.endpoint_url, config=Config(**options)
     )
+
+
+def dynamodb_client(settings: Settings):
+    return _client(settings, "dynamodb")
+
+
+def s3_client(settings: Settings):
+    return _client(settings, "s3")

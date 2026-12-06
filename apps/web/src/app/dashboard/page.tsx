@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ConnectionError } from "@/components/connection-error";
+import { ExportButton } from "@/components/export-button";
 import { RefreshButton } from "@/components/refresh-button";
 import { ReportChart } from "@/components/report-chart";
 import { readReports } from "@/lib/report-api";
@@ -284,6 +285,23 @@ export default async function Dashboard({
             <p className="panel-footnote">
               商品別の件数を足して全体の売上件数にはしません。同じ売上に複数の商品が含まれる場合があります。
             </p>
+          </section>
+          <section className="panel export-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>この条件でCSV出力</h2>
+                <p>日別・月別にかかわらず、選択期間の明細を出力します。</p>
+              </div>
+            </div>
+            <ExportButton
+              key={JSON.stringify(query)}
+              criteria={{
+                start_date: result.data.time.start_date,
+                end_date: result.data.time.end_date,
+                ...(query?.product_id ? { product_id: query.product_id } : {}),
+              }}
+              expected={result.data.time}
+            />
           </section>
           <p className="workspace-note">
             集計は取得時点の現在版です。複数の読み取り全体を同じ時点に固定する保証はありません。

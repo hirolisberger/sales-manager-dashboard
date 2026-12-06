@@ -1081,3 +1081,24 @@ footer {
     min-width: 600px;
   }
 }
+
+.export-panel {
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+}
+.export-control {
+  padding: 24px;
+}
+.export-result {
+  overflow-wrap: anywhere;
+}
+.export-result h3 {
+  margin-top: 0;
+}
+.export-result p {
+  line-height: 1.8;
+}
+.export-error {
+  padding-top: 16px;
+  color: #8f342d;
+}

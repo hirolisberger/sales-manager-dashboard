@@ -2,7 +2,7 @@
 
 確認日2026-12-06（Asia/Tokyo）。ユーザーが[PR #14](https://github.com/hirolisberger/sales-manager-dashboard/pull/14)の文書レビュー完了とDay 16開始を明示。PRは2026-12-06T20:37:30+09:00にマージ済み。f6e382c4a611fc7cfc57126fe75caa0682b8e66aと提出513c2f5のツリー一致を確認し、mainをff-only同期、同マージへday15注釈タグを作成・pushした。feature/day15を保持し、同mainからfeature/day16を作成。
 
-**Day 16は実装完了・レビュー待ち。** 承認前のmainマージ・day16タグ・Day 17・Qiita操作は行わない。独立したdocs/publication-20261130も今回に含めない。
+**Day 16はレビュー承認・mainマージ・day16タグのpush済み。** 以下は提出時点の記録であり、末尾へ完了情報だけを追記する。Qiita操作は行わない。独立したdocs/publication-20261130も今回に含めない。
 
 ## 実装と変更ファイル
 
@@ -80,3 +80,7 @@ Day 16一時テーブル0件と、Day 15レビュー用テーブルの保持を�
 ## レビュー提出
 
 実装・記事・検証の対象コミットは8ac2fbf2a1a5f551f6557952a7d8a98abc70ce09。このハッシュの記録だけを別コミットにする。feature/day16をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day16-pr-title.txt、day16-pr-body.md、day16-pr-url.txtに用意する。承認前のmainマージ・day16タグ・Day 17・Qiita操作は行わない。
+
+## 承認・PR・タグ（2026-12-06追記）
+
+ユーザーがPR #15の文書レビュー完了とDay 17開始を明示。承認対象8ac2fbf2a1a5f551f6557952a7d8a98abc70ce09、提出153a6d24097ceac3cdaabf041d9b3a1c4b271fc5。[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)は2026-12-06T21:22:32+09:00にマージ済み。マージ735311f3824ba8490f7a0e2e92609a69eb27c22bと提出のツリー一致を確認し、mainをff-only同期、同マージへ注釈付き[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を作成・pushした。feature/day16を保持し、同mainからfeature/day17を作成。この追記でDay 16の記事本文は変更しない。

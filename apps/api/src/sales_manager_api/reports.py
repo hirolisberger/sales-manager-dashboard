@@ -115,15 +115,8 @@ class ReportReader:
         except ValueError, TypeError, ValidationError:
             raise StorageError("保存された売上の整合性を確認してください。") from None
 
-    def report(self, query: ReportQuery, *, temporal: bool):
-        total = Counter()
-        buckets: dict[str, Counter] = {}
-        if temporal:
-            for day in days(query.start, query.end):
-                bucket = (
-                    day.isoformat() if query.group_by == "day" else day.isoformat()[:7]
-                )
-                buckets.setdefault(bucket, Counter())
+    def selected_sales(self, query: ReportQuery):
+        """Shared bounded, validated selection for reports and CSV."""
         seen: set[str] = set()
         calls = 0
         for day in days(query.start, query.end):
@@ -160,32 +153,41 @@ class ReportReader:
                     ]
                     if not lines:
                         continue
-                    amount = sum(line.line_amount_yen for line in lines)
-                    quantity = sum(line.quantity for line in lines)
-                    total.add(amount, quantity)
-                    if temporal:
-                        bucket = (
-                            sale.sale_date
-                            if query.group_by == "day"
-                            else sale.sale_date[:7]
-                        )
-                        buckets[bucket].add(amount, quantity)
-                    else:
-                        # Several lines of one SKU count as one sale for that SKU.
-                        selected: dict[str, Counter] = {}
-                        for line in lines:
-                            selected.setdefault(line.product_id, Counter()).add(
-                                line.line_amount_yen, line.quantity, 0
-                            )
-                        for product_id, value in selected.items():
-                            if product_id not in buckets:
-                                if len(buckets) >= PRODUCT_BUDGET:
-                                    raise budget_error()
-                                buckets[product_id] = Counter()
-                            buckets[product_id].add(value.amount_yen, value.quantity)
+                    yield sale, lines
                 key = page.last_key
                 if key is None:
                     break
+
+    def report(self, query: ReportQuery, *, temporal: bool):
+        total = Counter()
+        buckets: dict[str, Counter] = {}
+        if temporal:
+            for day in days(query.start, query.end):
+                bucket = (
+                    day.isoformat() if query.group_by == "day" else day.isoformat()[:7]
+                )
+                buckets.setdefault(bucket, Counter())
+        for sale, lines in self.selected_sales(query):
+            amount = sum(line.line_amount_yen for line in lines)
+            quantity = sum(line.quantity for line in lines)
+            total.add(amount, quantity)
+            if temporal:
+                bucket = (
+                    sale.sale_date if query.group_by == "day" else sale.sale_date[:7]
+                )
+                buckets[bucket].add(amount, quantity)
+            else:
+                selected: dict[str, Counter] = {}
+                for line in lines:
+                    selected.setdefault(line.product_id, Counter()).add(
+                        line.line_amount_yen, line.quantity, 0
+                    )
+                for product_id, value in selected.items():
+                    if product_id not in buckets:
+                        if len(buckets) >= PRODUCT_BUDGET:
+                            raise budget_error()
+                        buckets[product_id] = Counter()
+                    buckets[product_id].add(value.amount_yen, value.quantity)
         head = {
             "start_date": query.start.isoformat(),
             "end_date": query.end.isoformat(),

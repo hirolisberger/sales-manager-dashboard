@@ -54,3 +54,5 @@ DynamoRepository.query_pageを使い、店舗内のDAY#日付 / SALE#キーをCo
 全体は1,430円・数量4・売上3件。月別は2025-12が880円・1件、2026-01が550円・2件。商品別はコーヒー1,100円・数量3・3件、紅茶330円・数量1・1件。商品別件数の合計4件は、全体3件とは異なる。
 
 期間外の2025-12-30と2026-01-04にも売上を用意する。確認用データの作成コマンドと個々の意味は[DAY15_COMMANDS.md](DAY15_COMMANDS.md)、検証結果は[DAY15_REVIEW.md](DAY15_REVIEW.md)、記事は[Day 15](../qiita/day15-sales-aggregation-api.md)。ダッシュボードはDay 16で作る。
+
+Day 17ではReportReader.selected_salesを[CSV出力](CSV_EXPORTS.md)と共通化した。集計の応答・予算・日付境界・取消の扱いは維持し、同じデータ時点のCSV明細合計と照合する。

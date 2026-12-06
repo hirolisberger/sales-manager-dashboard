@@ -14,6 +14,7 @@ def isolated_settings(monkeypatch):
         "AWS_ENDPOINT_URL",
         "DYNAMODB_TABLE",
         "STORE_ID",
+        "S3_EXPORT_BUCKET",
     ):
         monkeypatch.delenv(name, raising=False)
 

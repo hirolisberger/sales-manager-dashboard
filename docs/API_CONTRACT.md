@@ -6,7 +6,7 @@ Day 4の設計は2026-10-30に承認済み（対象21307cc）。正本はYAML形
 
 ## エンドポイント
 
-Day 15までにhealth・商品4操作・売上6操作・集計2操作の13操作を実装済み。[集計仕様](REPORTS.md)と[確認記録](DAY15_REVIEW.md)を参照する。以下の全15操作のうち、CSVジョブ2操作と認証は未実装。
+Day 17までにhealth・商品4操作・売上6操作・集計2操作・CSV3操作の全16操作を実装済み。[CSV仕様](CSV_EXPORTS.md)と[確認記録](DAY17_REVIEW.md)を参照する。認証はDay 19以降。
 
 | メソッド・パス | 用途・成功応答 |
 | --- | --- |
@@ -23,8 +23,9 @@ Day 15までにhealth・商品4操作・売上6操作・集計2操作の13操作
 | GET /sales/{sale_id}/revisions | 変更履歴、200・items/next_cursor |
 | GET /reports/sales | 期間・商品・group_by=day/monthの集計、200 |
 | GET /reports/products | 同じ条件の商品別集計、200 |
-| POST /exports/sales | 同じ条件のCSVジョブ受付、202・ExportJob |
-| GET /exports/{job_id} | 状態・完了後の期限付き取得URL、200・ExportJob |
+| POST /exports/sales | 条件のCSVを同期生成・S3保存後に201・ExportJob |
+| GET /exports/{job_id} | 保存した出力情報、200。期限後410 |
+| GET /exports/{job_id}/download | 検証済みCSVの配信、200。期限後410 |
 
 商品コード・売上IDは変更不可。DELETEは設けない。商品更新の本文は最低1項目。売上訂正の本文は`sale_date`、1〜50件の`lines`、空白だけでない`reason`をすべて必須にし、任意項目の部分更新とは分ける。取消理由も必須。
 
@@ -91,11 +92,11 @@ Idempotency-Key: 00000000-0000-4000-8000-000000000099
 
 detailsの各要素は`path`、`code`、`message`。内部スタック、トークン、AWS資格情報や入力全体をエラーへ返さない。OpenAPIの共通エラー応答は候補集合で、全操作がすべてのエラーを発生させる意味ではない。
 
-## CSVジョブの仕様と未実装範囲
+## Day 17のCSV出力
 
-受付時は検索条件を固定し202を返す。queued → running → completed/failedを想定し、完了時だけ期限付きdownload_url/expires_atを設定する。出力内容は明細単位、対象条件・生成日時を記録する。同時更新で整合性を保てなかった場合の再試行・失敗、URL期限とジョブ保持期間はDay 17で確定する。スキーマだけでは状態とnull項目の相関を保証しないため、ワーカーの検証も追加する。
+当初の非同期案を上限付き同期生成へ具体化した。POSTは生成・S3保存と出力情報の確定後に201を返し、状態はcompletedだけ。同じ要求キー・条件は最初の結果を再送し、条件が異なれば409。GET情報・ダウンロードは完了から24時間で410となり、自動削除期限とは分ける。download_urlはAPI内の相対パス。S3署名付きURLを返さず、/exports/{job_id}/downloadでサイズ・SHA-256を照合して配信する。最大10,000明細・2MiB。
 
-Day 15時点のHTTP実装はhealth・商品4操作・売上6操作・集計2操作の13操作。集計はconfirmedの最新版だけを対象に、予算と整数上限を検証する。認証・CSVワーカー・S3 URLは未実装。YAMLのBearerAuthは最終設計で、商品・売上・集計APIはlocal/test専用、awsモードではSDK生成前に拒否する。
+S3とDynamoDBは一つのトランザクションではなく、成否不明時には未参照オブジェクトが残りうる。[CSV仕様](CSV_EXPORTS.md)に再送・保持・残課題を記載した。現時点の操作者はlocal-admin固定で、業務APIはlocal/test専用。awsモードではSDK生成前に拒否する。YAMLのBearerAuthはDay 19の最終設計。
 
 ## 検証資料
 

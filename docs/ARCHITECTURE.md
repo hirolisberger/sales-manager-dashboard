@@ -50,7 +50,7 @@ flowchart LR
     repo --> files
 ```
 
-AWS接続はAPI側に集約し、ブラウザーからデータベースを直接操作しない。CSV取得はAPIが権限を確認して配信するか、短時間のダウンロードURLを返す案とする。方式はDay 17で確定する。
+AWS接続はAPI側に集約し、ブラウザーからデータベースを直接操作しない。Day 17の[CSV出力](CSV_EXPORTS.md)はS3保存後に出力情報を確定し、API経由でサイズ・SHA-256を検証して配信する。店舗・固定操作者の保存キー境界を確認し、実認証はDay 19で追加する。署名付きS3 URLは返さない。
 
 Next.jsのフォーム・期間選択などはクライアント側の対話処理が必要になる。一方、App Routerのページとレイアウトは既定ではServer Componentsであるため、`use client` の境界とPython APIの呼び出し場所をDay 11で定義する。ブラウザーとNext.jsサーバーでLocalStackへの接続処理を重複させない。[Next.js公式資料](https://nextjs.org/docs/app/getting-started/server-and-client-components)
 
