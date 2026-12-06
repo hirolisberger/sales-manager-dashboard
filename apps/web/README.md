@@ -1,6 +1,6 @@
 # 売上管理のNext.js画面
 
-Day 11では共通レイアウト・ナビゲーション・商品3件の参照・API接続確認と、読込中/空結果/通信失敗/更新を実装した。Day 12では商品一覧・登録・編集・無効化・再有効化と、入力エラー・再送・競合対応を追加した。Day 13では計上日・複数明細・金額プレビュー・登録・再送の画面を追加した。Day 14では売上検索・詳細・履歴・訂正・取消を追加した。集計・認証の画面は後続Day。
+Day 11では共通レイアウト・ナビゲーション・商品3件の参照・API接続確認と、読込中/空結果/通信失敗/更新を実装した。Day 12では商品一覧・登録・編集・無効化・再有効化と、入力エラー・再送・競合対応を追加した。Day 13では計上日・複数明細・金額プレビュー・登録・再送の画面を追加した。Day 14では売上検索・詳細・履歴・訂正・取消を追加した。Day 16では売上ダッシュボードを追加した。認証の画面は後続Day。
 
 プロジェクトルートから、Node.js 24.22.2を選択したターミナルで実行する。
 
@@ -18,3 +18,5 @@ Day 12の手順は[DAY12_COMMANDS.md](../../docs/DAY12_COMMANDS.md)、画面仕�
 Day 13の手順は[DAY13_COMMANDS.md](../../docs/DAY13_COMMANDS.md)、画面仕様は[SALE_UI.md](../../docs/SALE_UI.md)、検証は[DAY13_REVIEW.md](../../docs/DAY13_REVIEW.md)。ブラウザーで/sales/newから操作できる。BigIntを使うためTypeScriptのtargetはES2020。依存とロックは変更していない。
 
 Day 14の手順は[DAY14_COMMANDS.md](../../docs/DAY14_COMMANDS.md)、仕様は[SALE_MANAGEMENT_UI.md](../../docs/SALE_MANAGEMENT_UI.md)、検証は[DAY14_REVIEW.md](../../docs/DAY14_REVIEW.md)。/salesで検索し、詳細から訂正・取消へ進める。
+
+Day 16は/dashboardで期間・日別/月別・商品を選び、主要指標・推移・商品別売上を確認する。[手順](../../docs/DAY16_COMMANDS.md)、[画面仕様](../../docs/DASHBOARD.md)、[検証](../../docs/DAY16_REVIEW.md)を参照。
