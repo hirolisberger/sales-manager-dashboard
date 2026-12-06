@@ -3,6 +3,12 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { object, type Product, productId } from "@/lib/product-input";
 import {
+  changeMatches,
+  correctionForm,
+  type EditLine,
+  type SaleCorrection,
+} from "@/lib/sale-change";
+import {
   MAX_SALE_AMOUNT,
   parseSaleForm,
   registeredSale,
@@ -12,6 +18,7 @@ import {
   type SaleErrors,
   salePreview,
 } from "@/lib/sale-input";
+import { isStoredSale, type SaleSnapshot } from "@/lib/sale-record";
 
 const yen = new Intl.NumberFormat("ja-JP", {
   style: "currency",
@@ -33,21 +40,41 @@ const messages: Record<string, string> = {
   IDEMPOTENCY_CONFLICT:
     "送信情報が一致しません。登録結果を確認するため管理者へ連絡してください。",
   FUTURE_SALE_DATE: "計上日は日本時間の本日以前にしてください。",
+  VERSION_CONFLICT:
+    "別の操作で売上が更新されました。最新の売上を読み直してください。",
+  SALE_CANCELLED: "この売上は取消済みです。最新の売上を読み直してください。",
+  VERSION_LIMIT_EXCEEDED:
+    "売上の版数が上限に達しました。管理者へ連絡してください。",
+  SALE_NOT_FOUND: "売上が見つかりません。",
   AMOUNT_LIMIT_EXCEEDED: "売上合計は9,999,999,999円以下にしてください。",
   VALIDATION_ERROR: "入力内容を確認してください。",
 };
 export function SaleForm({
   products,
   today,
+  snapshot,
 }: {
   products: Product[];
   today: string;
+  snapshot?: SaleSnapshot;
 }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const [date, setDate] = useState(today);
-  const [lines, setLines] = useState<SaleDraftLine[]>([blank(1)]);
-  const nextKey = useRef(2);
+  const [date, setDate] = useState(snapshot?.sale.sale_date ?? today);
+  const [lines, setLines] = useState<EditLine[]>(
+    snapshot
+      ? snapshot.sale.lines.map((line, i) => ({
+          key: i + 1,
+          lineId: line.line_id,
+          productId: line.product_id,
+          price: String(line.unit_price_yen),
+          quantity: String(line.quantity),
+        }))
+      : [blank(1)],
+  );
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState<string>();
+  const nextKey = useRef(lines.length + 1);
   const [errors, setErrors] = useState<SaleErrors>({ fields: {} });
   const [notice, setNotice] = useState("");
   const [requestId, setRequestId] = useState<string>();
@@ -56,7 +83,10 @@ export function SaleForm({
   const [blocked, setBlocked] = useState(false);
   const [reloadProducts, setReloadProducts] = useState(false);
   const [result, setResult] = useState<{ sale: Sale; replayed: boolean }>();
-  const attempt = useRef<{ key: string; body: SaleCreate } | null>(null);
+  const attempt = useRef<{
+    key: string;
+    body: SaleCreate | SaleCorrection;
+  } | null>(null);
   const inFlight = useRef(false);
   const alert = useRef<HTMLDivElement>(null);
   const preview = salePreview(lines);
@@ -69,14 +99,23 @@ export function SaleForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || inFlight.current || blocked) return;
-    const parsed = parseSaleForm(
-      date,
-      lines,
-      today,
-      new Set(products.map((p) => p.id)),
-    );
+    const parsed = snapshot
+      ? correctionForm(
+          date,
+          lines,
+          today,
+          new Set(products.map((p) => p.id)),
+          snapshot,
+          reason,
+        )
+      : parseSaleForm(date, lines, today, new Set(products.map((p) => p.id)));
     if (!parsed.ok) {
       setErrors(parsed.errors);
+      setReasonError(
+        "reason" in parsed && typeof parsed.reason === "string"
+          ? parsed.reason
+          : undefined,
+      );
       setNotice("入力内容を確認してください。");
       requestAnimationFrame(() => alert.current?.focus());
       return;
@@ -88,22 +127,46 @@ export function SaleForm({
     setBusy(true);
     setNotice("");
     setErrors({ fields: {} });
+    setReasonError(undefined);
     setRequestId(undefined);
     setReloadProducts(false);
     try {
-      const response = await fetch("/api/sales", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": operation.key,
+      const response = await fetch(
+        snapshot ? `/api/sales/${snapshot.sale.id}` : "/api/sales",
+        {
+          method: snapshot ? "PATCH" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": operation.key,
+            ...(snapshot ? { "If-Match": snapshot.etag } : {}),
+          },
+          body: JSON.stringify(operation.body),
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(10_000),
         },
-        body: JSON.stringify(operation.body),
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(10_000),
-      });
+      );
       const value: unknown = await response.json();
       if (
+        snapshot &&
+        response.ok &&
+        object(value) &&
+        value.ok === true &&
+        typeof value.replayed === "boolean" &&
+        isStoredSale(value.sale) &&
+        changeMatches(
+          value.sale,
+          snapshot.sale.id,
+          snapshot.sale.version,
+          operation.body as SaleCorrection,
+          false,
+        )
+      ) {
+        window.location.assign(`/sales/${snapshot.sale.id}?saved=1`);
+        return;
+      }
+      if (
+        !snapshot &&
         response.ok &&
         object(value) &&
         value.ok === true &&
@@ -117,7 +180,15 @@ export function SaleForm({
         const code = typeof value.code === "string" ? value.code : "";
         attempt.current = null;
         setUncertain(false);
-        setBlocked(code === "IDEMPOTENCY_CONFLICT");
+        setBlocked(
+          [
+            "IDEMPOTENCY_CONFLICT",
+            "VERSION_CONFLICT",
+            "SALE_CANCELLED",
+            "VERSION_LIMIT_EXCEEDED",
+            "SALE_NOT_FOUND",
+          ].includes(code),
+        );
         setReloadProducts(
           ["PRODUCT_INACTIVE", "PRODUCT_NOT_FOUND", "PRODUCT_CHANGED"].includes(
             code,
@@ -211,9 +282,16 @@ export function SaleForm({
           </strong>
         </div>
         <p className="panel-footnote">
-          登録時点の明細を表示しています。売上の検索・訂正画面は準備中です。
+          登録時点の明細を表示しています。最新の状態は売上詳細で確認できます。
         </p>
         <div className="form-actions">
+          <Link
+            className="button secondary"
+            href={`/sales/${result.sale.id}`}
+            prefetch={false}
+          >
+            売上詳細へ
+          </Link>
           <a className="button primary" href="/sales/new">
             続けて売上を登録
           </a>
@@ -267,6 +345,9 @@ export function SaleForm({
         {lines.map((line, index) => {
           const fields = errors.fields[line.key] ?? {};
           const id = `sale-line-${line.key}`;
+          const original = snapshot?.sale.lines.find(
+            (item) => item.line_id === line.lineId,
+          );
           return (
             <section
               className="panel sale-line"
@@ -311,6 +392,13 @@ export function SaleForm({
                   }}
                 >
                   <option value="">商品を選択してください</option>
+                  {original &&
+                    !products.some((p) => p.id === original.product_id) && (
+                      <option value={original.product_id}>
+                        {original.product_name} / {original.product_code}
+                        （保存済み明細）
+                      </option>
+                    )}
                   {products.map((product) => (
                     <option key={product.id} value={product.id}>
                       {product.name} / {product.code}
@@ -325,6 +413,13 @@ export function SaleForm({
                     "有効な商品を表示しています。同じ商品を複数明細に指定することもできます。"}
                 </p>
               </div>
+              {original && (
+                <p className="field-help">
+                  保存時の商品：{original.product_name} /{" "}
+                  {original.product_code}
+                  。同じ商品を選んだ明細は保存時の名称・コードを保持します。
+                </p>
+              )}
               <div className="sale-numbers">
                 <div className="field">
                   <label htmlFor={`${id}-price`}>
@@ -393,6 +488,29 @@ export function SaleForm({
         >
           ＋ 明細を追加
         </button>
+        {snapshot && (
+          <section className="panel sale-reason-panel">
+            <div className="field">
+              <label htmlFor="change-reason">
+                訂正理由 <span>必須</span>
+              </label>
+              <textarea
+                id="change-reason"
+                value={reason}
+                rows={4}
+                onChange={(e) => setReason(e.target.value)}
+                aria-invalid={Boolean(reasonError)}
+                aria-describedby="change-reason-help"
+              />
+              <p
+                id="change-reason-help"
+                className={reasonError ? "field-error" : "field-help"}
+              >
+                {reasonError ?? "空白だけでない理由を1〜500文字で入力します。"}
+              </p>
+            </div>
+          </section>
+        )}
       </fieldset>
       <div className="panel sale-summary">
         <div className="sale-total" aria-live="polite">
@@ -431,6 +549,15 @@ export function SaleForm({
             </button>
           </>
         )}
+        {blocked && snapshot && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => window.location.reload()}
+          >
+            最新の売上を読み直す
+          </button>
+        )}
         <div className="form-actions">
           <button
             type="submit"
@@ -443,7 +570,9 @@ export function SaleForm({
                 ? "登録中…"
                 : uncertain
                   ? "同じ内容で再送"
-                  : "売上を登録"}
+                  : snapshot
+                    ? "訂正を保存"
+                    : "売上を登録"}
           </button>
         </div>
         {uncertain && (

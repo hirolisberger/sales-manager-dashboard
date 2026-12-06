@@ -855,3 +855,103 @@ footer {
     padding: 0 18px;
   }
 }
+
+.sale-search-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 0 24px 24px;
+}
+.sale-search-form .field {
+  margin: 0;
+}
+.sale-search-form .field input,
+.sale-search-form .field select {
+  width: 100%;
+}
+.sale-id {
+  overflow-wrap: anywhere;
+  max-width: 32ch;
+}
+.field textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+}
+.revision-entry {
+  padding: 24px;
+  border-top: 1px solid var(--line);
+}
+.revision-entry p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.revision-reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.revision-entry details {
+  margin-top: 12px;
+}
+.revision-entry summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cancel-form {
+  padding: 24px;
+  margin-top: 24px;
+}
+.cancel-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.7;
+  margin: 16px 0;
+}
+.cancel-form .cancel-confirm input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+}
+.button.danger {
+  background: #a83232;
+  color: #fff;
+  border-color: #a83232;
+}
+.danger-text {
+  color: #a83232;
+}
+@media (max-width: 640px) {
+  .sale-search-form {
+    grid-template-columns: 1fr;
+    padding: 0 18px 20px;
+  }
+  .revision-entry {
+    padding: 18px;
+  }
+}
+
+.cancel-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.sale-reason-panel {
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.sales-list-panel .panel-heading,
+.sale-detail-panel .panel-heading {
+  flex-wrap: wrap;
+}
+.sales-list-panel .panel-heading .button,
+.sale-detail-panel .panel-heading .button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

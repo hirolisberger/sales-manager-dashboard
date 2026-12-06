@@ -2,7 +2,7 @@
 
 確認日2026-12-03（Asia/Tokyo）。ユーザーのDay 12完了と次回開始の指示を受け、PR #11のマージを確認した。基点mainは23a0e1a77878410ea488a9087e81261c662f3c37。day12注釈タグを同マージへ作成・pushし、feature/day12を保持してfeature/day13で作業した。
 
-**Day 13は実装完了・レビュー待ち。** mainへのマージ・day13タグ・Day 14・Qiita操作は行っていない。MiniStack表記修正の別ブランチdocs/publication-20261130は独立して保持し、このDayには混ぜていない。
+**Day 13は2026-12-06にレビュー承認済み。** PR #12でmainへマージし、day13注釈タグもpush済み。以下は当時の検証・提出記録で、最新の完了結果は末尾を参照する。MiniStack表記修正の別ブランチdocs/publication-20261130は独立して保持し、このDayには混ぜていない。
 
 ## 作成・変更したもの
 
@@ -104,3 +104,7 @@ node scripts/verify_day12_web.mjs
 ## 提出対象
 
 実装・記事・検証の対象コミットは8a1bd0ea7dd12b03d80337beae9c103df13103f0。このハッシュを記録する変更だけを別コミットにする。feature/day13をGitHubへpushしてブラウザーでmain向けPRを作成する。PRはまだ未作成。本文・タイトル・作成リンクはローカル.cache/day13-pr-body.md、day13-pr-title.txt、day13-pr-url.txtへ用意する。レビュー承認前にmainへマージせず、day13タグを作らない。
+
+## 2026-12-06：レビュー承認・PR #12・day13タグの完了
+
+ユーザーがPRと文書のレビュー完了・Day 14開始を明示した。承認対象8a1bd0ea7dd12b03d80337beae9c103df13103f0、提出先端70c18c85dfbf70ef9d834c7fdbe995fab54ee9a6。[PR #12](https://github.com/hirolisberger/sales-manager-dashboard/pull/12)は2026-12-06T01:28:54+09:00にマージ済み、1baf7882cce3d7d58eba416404ee94d224b07900。提出とマージのツリー一致を確認、ローカルmainをff-only同期し、同マージへday13注釈タグを作成・pushした。feature/day13は保持する。Day 14の共用フォーム回帰で検証スクリプトの待機を修正し、その変更はDay 14に含める。day13タグは移動せず、Day 13記事本文も変更しない。Qiita操作なし。

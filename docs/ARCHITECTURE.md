@@ -143,3 +143,5 @@ LocalStackのAuth Token・利用条件はDay 3で確認する。必要なトー�
 Day 12の具体化：[商品管理画面](PRODUCT_UI.md)で一覧・登録・編集・無効化を実装した。参照はServer Components、変更は同一originのRoute HandlerからPython APIへ渡し、要求キーとIf-Matchを保つ。認証とAWS配置は後続Day。
 
 Day 13の具体化：[売上登録画面](SALE_UI.md)で商品選択・複数明細・整数円の合計・登録結果を追加した。同一originのRoute Handlerで固定POSTを中継し、要求キーと本文を保持して結果不明時に手動再送する。商品候補にはページ数・件数・時間の上限を設ける。Python APIと保存設計は維持する。
+
+Day 14の具体化：[売上管理画面](SALE_MANAGEMENT_UI.md)で期間・商品・状態の検索、全明細・履歴、訂正・取消を追加した。既存APIとETag/要求キーを利用し、成功応答の再送後も現在の詳細をGETし直す。集計API・認証・AWS配置は後続Day。

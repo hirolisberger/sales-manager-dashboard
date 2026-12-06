@@ -175,6 +175,7 @@ export function createProductClient(
     list: (active: ActiveFilter, cursor?: string) =>
       listPage(active, cursor, 10),
     listActiveOptions: (cursor?: string) => listPage("true", cursor, 100),
+    listOptions: (cursor?: string) => listPage("all", cursor, 100),
     get: (id: string) => snapshot(`/products/${encodeURIComponent(id)}`),
     create: (body: ProductCreate, key: string) =>
       snapshot("/products", "POST", body, { "Idempotency-Key": key }),

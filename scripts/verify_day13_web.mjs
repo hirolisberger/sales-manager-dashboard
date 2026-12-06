@@ -175,7 +175,7 @@ try {
     await evaluate("document.querySelector('.sale-form').requestSubmit();"+(twice?"document.querySelector('.sale-form').requestSubmit()":""));
   };
   const clickText = async (text) => {
-    await until(()=>evaluate(`[...document.querySelectorAll('main button')].some(b=>b.textContent===${JSON.stringify(text)} && !b.disabled)`),"button "+text);
+    await until(()=>evaluate(`[...document.querySelectorAll('main button')].some(b=>b.textContent===${JSON.stringify(text)} && !b.matches(':disabled'))`),"button "+text);
     await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent===${JSON.stringify(text)}).click()`);
   };
   const fresh = async () => {await navigate("/sales/new");await until(()=>evaluate("!!document.getElementById('sale-line-1-product')"),"sale form");};
@@ -232,9 +232,11 @@ try {
   await until(()=>evaluate("document.querySelectorAll('.sale-line').length===1 && document.getElementById('sale-line-1-product').value===''"),'fresh entry');
   checks.push('continue_registration_resets_draft');
   for(let i=1;i<50;i++) await clickText('＋ 明細を追加');
+  await until(()=>evaluate("document.querySelectorAll('.sale-line').length===50"),"fifty rendered lines");
   assert.equal(await evaluate("document.querySelectorAll('.sale-line').length"),50);
   assert(await evaluate("document.querySelector('.add-line').disabled"));
   await evaluate("document.querySelector('[aria-label=明細50を削除]').click()");await clickText('＋ 明細を追加');
+  await until(()=>evaluate("document.querySelectorAll('.sale-line').length===50"),"fifty rendered lines");
   assert.equal(await evaluate("document.querySelectorAll('.sale-line').length"),50);
   checks.push('fifty_line_limit_and_stable_add_remove_keys');
   await fresh();await input('sale-date','2026-01-01');await input('sale-line-1-product',coffee.id);
