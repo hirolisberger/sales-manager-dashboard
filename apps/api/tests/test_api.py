@@ -79,7 +79,7 @@ def test_health_has_no_network_dependency(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "path", ["/missing", "/imports/sales", "/docs", "/openapi.json"]
+    "path", ["/missing", "/imports/missing", "/docs", "/openapi.json"]
 )
 def test_unimplemented_routes_use_common_404(client, contract_validator, path):
     assert_error(client.get(path), 404, "NOT_FOUND", contract_validator)

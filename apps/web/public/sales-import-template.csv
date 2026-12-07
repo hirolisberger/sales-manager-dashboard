@@ -1,0 +1,4 @@
+﻿"external_sale_id","sale_date","product_code","unit_price_yen","quantity"
+"SAMPLE-001","2026-01-01","COFFEE","550","2"
+"SAMPLE-001","2026-01-01","TEA","330","1"
+"SAMPLE-002","2026-01-02","COFFEE","550","1"

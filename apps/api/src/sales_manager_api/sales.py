@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from sales_manager_api.errors import ApplicationError
 from sales_manager_api.product_models import MAX_VERSION
 from sales_manager_api.repository import DynamoRepository, StorageConflict, Write
+from sales_manager_api.sale_creation import creation_items, creation_snapshot
 from sales_manager_api.sale_models import (
     MAX_AMOUNT,
     Cancellation,
@@ -308,52 +309,16 @@ class SaleService:
         for line in body.lines:
             if line.product_id not in products:
                 products[line.product_id] = self._product(line.product_id)
-        sale_id = str(uuid4())
         timestamp = now.astimezone(UTC).isoformat().replace("+00:00", "Z")
-        sale = Sale.model_validate(
-            {
-                "id": sale_id,
-                "sale_date": body.sale_date,
-                "currency": "JPY",
-                "status": "confirmed",
-                "version": 1,
-                "total_amount_yen": total,
-                "created_at": timestamp,
-                "updated_at": timestamp,
-                "lines": [
-                    {
-                        **line.model_dump(),
-                        "line_id": str(uuid4()),
-                        "line_no": index + 1,
-                        "product_code": products[line.product_id]["code"],
-                        "product_name": products[line.product_id]["name"],
-                        "line_amount_yen": amounts[index],
-                    }
-                    for index, line in enumerate(body.lines)
-                ],
-            }
-        ).model_dump()
-        revision = {
-            "sale_id": sale_id,
-            "version": 1,
-            "operation": "created",
-            "actor_id": self.actor,
-            "occurred_at": timestamp,
-            "reason": None,
-            "before": None,
-            "after": sale,
-        }
-        items = [
-            {**self.repo.key(f"SALE#{sale_id}", "CURRENT"), **sale},
-            {**self.repo.key(f"SALE#{sale_id}", "REV#0000000001"), **revision},
-            {**self.repo.key(f"DAY#{body.sale_date}", f"SALE#{sale_id}"), **sale},
+        sale = creation_snapshot(body, products, timestamp, amounts, total)
+        items = creation_items(self.repo, sale, self.actor) + [
             {
                 **request,
                 "request_hash": fingerprint,
                 "response_status": 201,
                 "response_body": sale,
                 "response_etag": '"v1"',
-            },
+            }
         ]
         writes = [Write("put", item, "attribute_not_exists(PK)") for item in items]
         writes.extend(

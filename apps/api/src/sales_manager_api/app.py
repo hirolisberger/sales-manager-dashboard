@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from sales_manager_api.errors import install_error_handlers
 from sales_manager_api.export_routes import router as export_router
+from sales_manager_api.import_routes import router as import_router
 from sales_manager_api.middleware import RequestContextMiddleware
 from sales_manager_api.product_routes import router as product_router
 from sales_manager_api.report_routes import router as report_router
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(sale_router)
     app.include_router(report_router)
     app.include_router(export_router)
+    app.include_router(import_router)
 
     @app.get("/health", response_model=HealthResponse, operation_id="getHealth")
     async def health() -> HealthResponse:

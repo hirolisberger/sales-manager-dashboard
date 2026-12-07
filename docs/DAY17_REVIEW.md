@@ -93,3 +93,7 @@ Day 17レビュー用の専用テーブル・同名バケットを準備し、�
 ## レビュー提出
 
 実装・記事・検証の対象コミットは9f84f6b56ba552a392ca42f68fb42de1c20b1ffd。このハッシュの記録だけを別コミットにする。Gitアーカイブに全230ファイルとNext.jsの3ルートソースを含み、私用資料・認証ファイルを含まないことを確認した。feature/day17をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day17-pr-title.txt、day17-pr-body.md、day17-pr-url.txtに用意する。承認前のmainマージ・day17タグ・Day 18・Qiita操作は行わない。
+
+## 承認・PR・タグの完了記録（2026-12-06）
+
+ユーザーが文書確認・マージ完了とDay 18開始を明示。承認対象9f84f6b、提出8ba7368を[PR #16](https://github.com/hirolisberger/sales-manager-dashboard/pull/16)でmainへマージ済み。GitHub公開APIでマージ日時2026-12-06T22:32:40+09:00、コミットf9c8e7d6f08b84a3056cdcda0008771d1399f431と提出とのツリー一致を確認した。mainをff-only同期し、同マージに注釈付き[day17タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day17)を作成・push済み。feature/day17を保持し、同mainからfeature/day18を作成した。Day 17のコード・記事・測定結果は変更せず、この完了記録だけを追加する。Qiita操作は行っていない。

@@ -109,7 +109,7 @@ export default async function Exports({
             criteria={parsed.criteria}
           />
           <p className="panel-footnote">
-            税込整数円、取引時の商品名、訂正後の最新版を出力し、取消済みは除きます。UTF-8（BOM付き）・CRLF。商品名などの数式候補には文字列用の接頭辞を付けます。CSVの取り込みは後続Dayです。
+            税込整数円、取引時の商品名、訂正後の最新版を出力し、取消済みは除きます。UTF-8（BOM付き）・CRLF。商品名などの数式候補には文字列用の接頭辞を付けます。取り込みには専用の5列テンプレートを使います。
           </p>
         </section>
       ) : (
