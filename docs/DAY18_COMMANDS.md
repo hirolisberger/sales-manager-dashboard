@@ -1,6 +1,6 @@
 # Day 18：CSV取り込みの動作確認とコマンド解説
 
-2026-12-07確認。すべてsales-manager-dashboard/で実行する。[仕様](CSV_IMPORTS.md)、[結果](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)を参照する。
+2026-12-07確認。2026-12-13にAPI仕様検証用の依存グループ指定を修正。すべてsales-manager-dashboard/で実行する。[仕様](CSV_IMPORTS.md)、[結果](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)を参照する。
 
 | ターミナル | 役割 |
 | --- | --- |
@@ -25,10 +25,12 @@ git switchは今回のソースへ切り替える。承認・マージ後にタ�
 ```sh
 npm --prefix apps/web ci
 .tools/uv/bin/uv sync --project apps/api --locked
-.tools/uv/bin/uv sync --project infra/local-aws --locked
+.tools/uv/bin/uv sync --project infra/local-aws --locked --group contracts
 ```
 
 npm ciとuv syncはロックに沿ってnode_modulesと仮想環境へ導入する。今回は依存・ロック自体を変更していない。初回clone時は[開発環境](DEVELOPMENT.md)に従ってNode/uvを先に用意する。
+
+infra/local-awsのAPI仕様検証用パッケージ（PyYAML、jsonschema、openapi-spec-validator）はcontractsグループにある。同期と実行の両方に--group contractsを付ける。--lockedはロックの整合性を確認する指定で、追加グループを選択する指定ではない。
 
 ## 3. MiniStackと確認用商品を準備（C）
 
@@ -117,13 +119,15 @@ curl -i http://127.0.0.1:8000/imports/sales \
 ```sh
 .tools/uv/bin/uv run --project apps/api --locked pytest apps/api/tests scripts/test_day11_live.py -q
 .tools/uv/bin/uv run --project apps/api --locked ruff check --config apps/api/pyproject.toml apps/api scripts
-.tools/uv/bin/uv run --project infra/local-aws --locked python scripts/verify_day04_contract.py
+.tools/uv/bin/uv run --project infra/local-aws --locked --group contracts python scripts/verify_day04_contract.py
 npm --prefix apps/web test
 npm --prefix apps/web run lint
 npm --prefix apps/web run typecheck
 ```
 
 pytestはCSVの全行検証・金額・日付・商品・競合・原子性・応答再送・外部ID・店舗境界などをメモリー上の保存層で確認し、既存機能の回帰も行う。Ruff/Biomeは静的検証、typecheckはTypeScript検証で、実DBの動作試験とは分ける。API仕様書はYAMLの18操作と入力・応答例を確認する。項目と結果は[確認記録](DAY18_REVIEW.md)を参照。
+
+No module named 'yaml'となる場合は、手順2のinfra/local-awsの同期を--group contracts付きで実行し、上のAPI仕様検証コマンドも同じ指定で実行する。PyYAMLというパッケージをPythonではyamlとしてimportする。この検証にはMiniStackやターミナルA/Bの起動は不要で、ターミナルCだけで実行できる。
 
 ## 9. 本番ビルドと自動ブラウザーテスト（C）
 

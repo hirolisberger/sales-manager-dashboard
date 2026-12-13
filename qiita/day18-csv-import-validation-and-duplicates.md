@@ -146,6 +146,13 @@ export PATH="$PWD/.tools/node-v24.22.2-darwin-arm64/bin:$PWD/.tools/uv/bin:$PATH
 export UV_CACHE_DIR="$PWD/.cache/uv"
 ```
 
+API仕様の検証用パッケージはinfra/local-awsのcontractsグループに分けています。導入と実行の両方でグループを指定します（2026年12月13日に指定漏れを修正）。この検証はMiniStackやAPIの起動なしで実行できます。
+
+```sh
+.tools/uv/bin/uv sync --project infra/local-aws --locked --group contracts
+.tools/uv/bin/uv run --project infra/local-aws --locked --group contracts python scripts/verify_day04_contract.py
+```
+
 ターミナルCでMiniStackと確認用商品を準備します。既存のreviewテーブルがあれば上書きしません。
 
 ```sh
@@ -183,6 +190,7 @@ node scripts/verify_day18_web.mjs
 
 ## つまずきと対処
 
+- No module named 'yaml'：PyYAMLはAPI仕様検証用のcontractsグループにあります。uv syncとuv runの両方に--group contractsを付けます。--lockedだけではこのグループは導入されません。
 - 商品未登録・無効：コードを確認し、商品管理で先に有効な商品を登録します。
 - PREVIEW_CHANGED：検証後に商品や登録済み状態が変わったため、もう一度CSVを検証します。
 - 登録結果が不明：IDを変更せず「同じ内容で再試行」を使います。

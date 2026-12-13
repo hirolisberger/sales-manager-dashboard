@@ -22,7 +22,7 @@ Next.jsは/imports、import-form.tsx、入出力検証・APIクライアント�
 | --- | --- |
 | Python回帰・追加検証 | uv run --project apps/api --locked pytest apps/api/tests scripts/test_day11_live.py -q：558件成功（取り込み49件追加） |
 | Python静的検証 | uv run --project apps/api --locked ruff check --config apps/api/pyproject.toml apps/api scripts：成功 |
-| API仕様 | uv run --project infra/local-aws --locked python scripts/verify_day04_contract.py：6グループ成功、18操作・operationId・更新/登録ヘッダー・既存仕様を確認 |
+| API仕様 | uv run --project infra/local-aws --locked --group contracts python scripts/verify_day04_contract.py：6グループ成功、18操作・operationId・更新/登録ヘッダー・既存仕様を確認。2026-12-13に依存グループ指定を修正し再検証 |
 | Node.js | npm --prefix apps/web test：502件成功（取り込み34件追加） |
 | Web静的・型・ビルド | npm --prefix apps/web run lint / typecheck / build：すべて成功 |
 | 実API/MiniStack | python scripts/verify_day18_imports.py：9項目成功 |
@@ -74,3 +74,9 @@ Next.jsは/imports、import-form.tsx、入出力検証・APIクライアント�
 既存の私用運用資料・認証/環境ファイルは台帳を除き開始時のハッシュと権限に一致。全Webソースと架空テンプレートがGit対象で、認証ファイル・個人用運用資料・生成CSVは対象外。依存・ロック・Compose/infra・Day 0〜17記事本文が基点mainと不変であることを確認。一時Day 18テーブルは0件で、reviewテーブルのSAMPLE-IDは未使用、Day 15/17の確認用データを保持した。
 
 実装・記事・検証のレビュー対象は4ff71543eb9254e1959db1eb90cd62c50c89ba1c。この対象ハッシュの記録だけを別コミットにする。Gitアーカイブ252ファイルに全Webルート・架空テンプレートを含み、私用資料・認証ファイルを含まないことを確認した。feature/day18をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成。タイトル・本文・作成リンクは.cache/day18-pr-title.txt、day18-pr-body.md、day18-pr-url.txtへ用意する。承認前にmainへマージせず、day18タグ・Day 19・Qiita操作は行わない。
+
+## 2026-12-13：API仕様検証の依存グループ指定を修正
+
+ユーザーのNo module named 'yaml'を、手順書にあったAPI仕様検証コマンドで再現した。PyYAML・jsonschema・openapi-spec-validatorはinfra/local-awsのcontractsグループに定義済みだが、Day 18の同期・実行コマンドに--group contractsがなかった。前回の成功記録では、必要なパッケージがない環境での手順の再現性を確認できていなかった。
+
+DAY18_COMMANDS.mdの同期・検証コマンド、この記事に対応するQiita原稿、上の検証表を修正した。新規の隔離仮想環境でも、--locked --group contractsによる同期と検証で6グループの成功を確認した。依存定義・ロックファイル、アプリケーションコード、MiniStack・保存データは変更していない。追加のアプリ動作試験は行わず、今回変えたコマンドと文書を検証対象にした。修正後もDay 18はレビュー待ちで、承認・次のDay開始・Qiita操作は行わない。
