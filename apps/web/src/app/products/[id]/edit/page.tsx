@@ -4,12 +4,14 @@ import { ConnectionError } from "@/components/connection-error";
 import { ProductForm } from "@/components/product-form";
 import { readProducts } from "@/lib/product-api";
 import { productId } from "@/lib/product-input";
+import { requireWebSession } from "@/lib/web-session";
 
 export default async function EditProduct({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireWebSession();
   await connection();
   const { id } = await params;
   if (!productId.test(id)) notFound();

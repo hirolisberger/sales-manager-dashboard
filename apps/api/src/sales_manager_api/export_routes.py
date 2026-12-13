@@ -21,7 +21,9 @@ def export_service(request: Request, service: Service):
     client = s3_client(settings)
     try:
         yield ExportService(
-            service.repo, ExportStorage(client, settings.s3_export_bucket)
+            service.repo,
+            ExportStorage(client, settings.s3_export_bucket),
+            actor=service.actor,
         )
     finally:
         client.close()

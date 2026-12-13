@@ -19,6 +19,7 @@ import {
   salePreview,
 } from "@/lib/sale-input";
 import { isStoredSale, type SaleSnapshot } from "@/lib/sale-record";
+import { sessionFetch } from "@/lib/session-fetch";
 
 const yen = new Intl.NumberFormat("ja-JP", {
   style: "currency",
@@ -131,7 +132,7 @@ export function SaleForm({
     setRequestId(undefined);
     setReloadProducts(false);
     try {
-      const response = await fetch(
+      const response = await sessionFetch(
         snapshot ? `/api/sales/${snapshot.sale.id}` : "/api/sales",
         {
           method: snapshot ? "PATCH" : "POST",

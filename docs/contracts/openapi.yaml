@@ -2,8 +2,7 @@ openapi: 3.1.0
 info:
   title: Sales Manager API
   version: 0.1.0
-  description: Day 18までのhealth・商品・売上・集計・CSV出力・CSV取り込みの18操作を実装。取り込みは読取専用の事前検証と、最大20明細・5売上の原子的な一括登録。BearerAuthはDay
-    19の最終設計で、業務APIは現在local/test専用。
+  description: Day 19までの20操作。healthとlogin以外の業務API・auth/meはCognitoアクセストークンのRS256署名・発行元・client_id・期限・店舗管理者グループを検証する。local/test専用で、実AWS接続・配備は後続Day。
 servers:
 - url: http://127.0.0.1:8000
   description: ローカルAPI。認証は未実装で、業務APIはawsモードではSDK生成前に拒否する。
@@ -229,6 +228,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
     post:
       operationId: createProduct
       summary: 商品登録
@@ -349,6 +350,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProductCreate'
+      security:
+      - BearerAuth: []
   /products/{product_id}:
     get:
       operationId: getProduct
@@ -465,6 +468,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
     patch:
       operationId: patchProduct
       summary: 商品名・標準単価・有効状態の変更
@@ -592,6 +597,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProductPatch'
+      security:
+      - BearerAuth: []
   /sales:
     get:
       operationId: listSales
@@ -712,6 +719,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
     post:
       operationId: createSale
       summary: 売上登録
@@ -832,6 +841,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SaleCreate'
+      security:
+      - BearerAuth: []
   /sales/{sale_id}:
     get:
       operationId: getSale
@@ -948,6 +959,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
     patch:
       operationId: patchSale
       summary: 計上日・全明細を一組として訂正
@@ -1075,6 +1088,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SalePatch'
+      security:
+      - BearerAuth: []
   /sales/{sale_id}/cancel:
     post:
       operationId: cancelSale
@@ -1203,6 +1218,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cancellation'
+      security:
+      - BearerAuth: []
   /sales/{sale_id}/revisions:
     get:
       operationId: listRevisions
@@ -1317,6 +1334,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
   /reports/sales:
     get:
       operationId: salesReport
@@ -1436,6 +1455,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
   /reports/products:
     get:
       operationId: productReport
@@ -1547,6 +1568,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
   /exports/sales:
     post:
       operationId: createSalesExport
@@ -1651,6 +1674,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ExportRequest'
       description: 有効な最新版のみ。1〜366日、最大10,000明細・2MiB。BOM付きUTF-8、CRLF、全項目引用。完成した出力情報を201で返す。同じ要求キー・同じ条件は最初の結果を再送し、異なる条件は409。S3とDynamoDBは一つのトランザクションではなく、成否不明時のS3オブジェクトが残る可能性がある。
+      security:
+      - BearerAuth: []
   /exports/{job_id}:
     get:
       operationId: getExport
@@ -1772,6 +1797,8 @@ paths:
           content: *id001
           headers: *id002
       description: 店舗・操作者に属する出力だけを返す。生成後の売上訂正でファイルを変更しない。期限到達で410。download_urlはAPI内の固定した相対パスで、S3署名付きURLではない。
+      security:
+      - BearerAuth: []
   /exports/{job_id}/download:
     get:
       operationId: downloadSalesExport
@@ -1906,6 +1933,8 @@ paths:
           content: *id003
           headers: *id004
       description: 店舗・操作者に属する出力だけを返す。生成後の売上訂正でファイルを変更しない。期限到達で410。download_urlはAPI内の固定した相対パスで、S3署名付きURLではない。
+      security:
+      - BearerAuth: []
   /imports/sales/preview:
     post:
       operationId: previewSalesImport
@@ -2035,7 +2064,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security: []
+      security:
+      - BearerAuth: []
   /imports/sales:
     post:
       operationId: commitSalesImport
@@ -2173,7 +2203,253 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+      security:
+      - BearerAuth: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: ローカルCognitoでログインする
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '400':
+          description: 不正なJSON・カーソル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Bearer
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: 権限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '404':
+          description: 対象なし
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: 業務または重複キーの競合
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '412':
+          description: If-Match不一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: 入力・期間・日付の検証エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '428':
+          description: If-Match必須
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: 処理予算超過・一時失敗。部分結果は返さない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '413':
+          description: JSONのサイズ超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: JSON以外
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: プロセス全体で1分30回を超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+  /auth/me:
+    get:
+      operationId: currentUser
+      summary: 認証した管理者と店舗を確認する
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '400':
+          description: 不正なJSON・カーソル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Bearer
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: 権限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '404':
+          description: 対象なし
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: 業務または重複キーの競合
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '412':
+          description: If-Match不一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: 入力・期間・日付の検証エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '428':
+          description: If-Match必須
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: 処理予算超過・一時失敗。部分結果は返さない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      security:
+      - BearerAuth: []
 components:
   schemas:
     ProductCreate:
@@ -3089,6 +3365,62 @@ components:
       - items
       title: ImportResult
       type: object
+    LoginInput:
+      additionalProperties: false
+      properties:
+        username:
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9_.@+-]+$
+          title: Username
+          type: string
+        password:
+          maxLength: 256
+          minLength: 1
+          title: Password
+          type: string
+          writeOnly: true
+      required:
+      - username
+      - password
+      title: LoginInput
+      type: object
+    CurrentUser:
+      type: object
+      additionalProperties: false
+      required:
+      - actor_id
+      - store_id
+      - expires_at
+      properties:
+        actor_id: &id005
+          type: string
+          format: uuid
+        store_id: &id006
+          type: string
+          pattern: ^[a-z0-9-]{1,32}$
+        expires_at: &id007
+          type: integer
+          minimum: 1
+    LoginResult:
+      type: object
+      additionalProperties: false
+      required:
+      - access_token
+      - token_type
+      - expires_at
+      - actor_id
+      - store_id
+      properties:
+        actor_id: *id005
+        store_id: *id006
+        expires_at: *id007
+        access_token:
+          type: string
+          maxLength: 16384
+        token_type:
+          type: string
+          const: Bearer
   parameters:
     IdempotencyKey:
       name: Idempotency-Key

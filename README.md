@@ -4,7 +4,7 @@
 
 Day 0〜16はレビュー承認・mainへのマージ済みです。Day 16は[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)でマージし、基点は735311fです。[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を同マージへ作成・push済みです。各featureブランチは保持します。
 
-**Day 18のCSV取り込みと記事は実装完了、レビュー待ちです。** [CSV取り込み仕様](docs/CSV_IMPORTS.md)、[各コマンドと動作確認](docs/DAY18_COMMANDS.md)、[検証・レビュー記録](docs/DAY18_REVIEW.md)、[記事](qiita/day18-csv-import-validation-and-duplicates.md)を参照してください。/importsで専用CSVを検証してから一括登録し、取込元売上IDによる二重登録を防ぎます。Day 17は[PR #16](https://github.com/hirolisberger/sales-manager-dashboard/pull/16)でマージ済み、[day17タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day17)を作成・push済みです。Day 19とQiita操作は別の指示を待ちます。
+**Day 19の認証・アクセス制御と記事は実装完了、レビュー待ちです。** [認証仕様](docs/AUTHENTICATION.md)、[コマンドと確認方法](docs/DAY19_COMMANDS.md)、[検証・レビュー記録](docs/DAY19_REVIEW.md)、[記事](qiita/day19-cognito-authentication-and-access-control.md)を参照してください。MiniStackのCognitoでログインし、APIの署名/管理者権限とNext.jsのサーバー側セッションを確認します。Day 18は[PR #17](https://github.com/hirolisberger/sales-manager-dashboard/pull/17)でマージ・[day18タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day18)push済みです。Day 20とQiita操作は別の指示を待ちます。
 
 ## 目指す機能
 
@@ -98,6 +98,9 @@ AdventCalendar_2026/
     │   ├── CSV_IMPORTS.md # Day 18の取り込み仕様
     │   ├── DAY18_COMMANDS.md # Day 18の手動・自動確認
     │   ├── DAY18_REVIEW.md # Day 18の検証とレビュー
+    │   ├── AUTHENTICATION.md # Day 19の認証・セッション仕様
+    │   ├── DAY19_COMMANDS.md # Day 19の手動・自動確認
+    │   ├── DAY19_REVIEW.md # Day 19の検証とレビュー
     │   ├── DASHBOARD.md # Day 16の集計画面仕様
     │   ├── DAY16_COMMANDS.md # Day 16の手動・自動確認
     │   ├── DAY16_REVIEW.md # Day 16の検証とレビュー
@@ -136,7 +139,8 @@ AdventCalendar_2026/
         ├── day15-sales-aggregation-api.md # Qiita向けDay 15記事
         ├── day16-sales-dashboard.md # Qiita向けDay 16記事
         ├── day17-csv-export-and-s3.md # Qiita向けDay 17記事
-        └── day18-csv-import-validation-and-duplicates.md # Qiita向けDay 18記事
+        ├── day18-csv-import-validation-and-duplicates.md # Qiita向けDay 18記事
+        └── day19-cognito-authentication-and-access-control.md # Qiita向けDay 19記事
 ```
 
 `AdventCalendar_2026/` の直下にある `sales-manager-dashboard/` が、プロジェクトとGitのルートです。これまでの成果物と `.git` をすべてこの中に移動しました。今後作成するソースコード、記事、設定、ドキュメントもこの中に配置します。
@@ -182,7 +186,7 @@ featureブランチはpush後にGitHubから確認でき、マージ後も原則
 
 各Dayの完了報告には、実装内容、変更ファイル、テスト・動作確認結果、記事保存先、レビュー確認項目、未解決事項、次のDayへ進める状態かどうかを記載します。
 
-Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #16マージ済みmain f9c8e7dから作成したfeature/day18です。Day 18はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
+Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #17マージ済みmain 47f760aから作成したfeature/day19です。Day 19はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
 
 GitHubの接続先は [hirolisberger/sales-manager-dashboard](https://github.com/hirolisberger/sales-manager-dashboard) です。承認済みのDay 0資料・記事を含むmainの初回pushを完了し、ローカルとGitHub側のコミットID一致を確認しています。個人環境の認証・復旧記録はローカル資料で管理し、公開リポジトリには含めません。
 

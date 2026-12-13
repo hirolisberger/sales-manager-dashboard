@@ -1,8 +1,10 @@
+import { authenticatedFetch } from "./web-session";
 import "server-only";
 import { ApiError } from "./api-client";
 import { createProductClient } from "./product-client";
 import { CatalogError, readSaleCatalog } from "./sale-catalog";
 export async function saleChoices(activeOnly = true) {
+  const fetcher = await authenticatedFetch();
   const deadline = Date.now() + 10000;
   try {
     return {
@@ -12,7 +14,7 @@ export async function saleChoices(activeOnly = true) {
         if (left < 1) throw new CatalogError();
         const api = createProductClient(
           process.env.API_BASE_URL,
-          fetch,
+          fetcher,
           Math.min(5000, left),
         );
         return activeOnly

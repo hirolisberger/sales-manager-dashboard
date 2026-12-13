@@ -12,11 +12,14 @@ dependencies = [
     "pydantic-settings==2.16.2",
     "starlette==1.10.0",
     "uvicorn==0.54.0",
+    "PyJWT[crypto]==2.15.1",
+    "cryptography==50.0.2",
 ]
 
 [project.scripts]
 sales-manager-api = "sales_manager_api.__main__:main"
 sales-manager-data = "sales_manager_api.data_cli:main"
+sales-manager-auth = "sales_manager_api.auth_setup:main"
 
 [build-system]
 requires = ["uv_build==0.13.6"]

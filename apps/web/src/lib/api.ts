@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./web-session";
 import "server-only";
 import { ApiError, createApiClient } from "./api-client";
 
@@ -9,7 +10,10 @@ export async function loadApi<T>(
   read: (api: ReturnType<typeof createApiClient>) => Promise<T>,
 ): Promise<LoadResult<T>> {
   try {
-    const api = createApiClient(process.env.API_BASE_URL);
+    const api = createApiClient(
+      process.env.API_BASE_URL,
+      await authenticatedFetch(),
+    );
     return { ok: true, data: await read(api) };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;

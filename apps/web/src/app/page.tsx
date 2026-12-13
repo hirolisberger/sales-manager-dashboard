@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { ConnectionError } from "@/components/connection-error";
 import { RefreshButton } from "@/components/refresh-button";
 import { loadApi } from "@/lib/api";
+import { requireWebSession } from "@/lib/web-session";
 
 const yen = new Intl.NumberFormat("ja-JP", {
   style: "currency",
@@ -10,6 +11,7 @@ const yen = new Intl.NumberFormat("ja-JP", {
 });
 
 export default async function Home() {
+  await requireWebSession();
   await connection();
   const result = await loadApi((api) => api.getProductPreview());
   return (

@@ -111,3 +111,7 @@ HTTPでの認証・厳格な入力処理・カーソル、実製品の保存層�
 ## Day 18の取込元IDと一括保存
 
 PK=STORE#店舗#CSV_IMPORT_IDS、SK=EXTERNAL#取込元売上IDに業務内容fingerprintとsale_idを永続保存する。新規1売上はCURRENT・REV#1・日付コピー・対応表の4項目。同じトランザクションに商品条件・登録済み対応表の条件・要求結果を含める。最大5新規売上・20商品・要求1項目の41操作。要求結果は既存REQUEST#local-adminの名前空間を使い、要求ハッシュへHTTPメソッド・/imports/sales・CSV本文SHA-256・preview_hashを含める。対応表は訂正・取消でも保持し、初回の内容一致を比較する。取込一覧や入力CSVのS3保存は設けない。[仕様](CSV_IMPORTS.md)を参照。
+
+## Day 19の操作者とセッション
+
+業務APIのactorは認証したCognito sub。REQUEST#actorの名前空間と売上REVのactor_idへ渡す。店舗IDはAPI設定と署名済みの店舗管理者グループを照合する。CSV取込元IDは店舗全体で共有、出力の取得は作成者に限定する。Webセッションはハッシュ化した不透明IDからJWT/actor/store/期限を引くプロセス内メモリーで、業務テーブルへはまだ保存しない。最大1,000件/15分、共有保存先は本番配備前に追加する。[仕様](AUTHENTICATION.md)を参照。

@@ -33,9 +33,10 @@ class RequestContextMiddleware:
                 headers = [
                     (name, value)
                     for name, value in message.get("headers", [])
-                    if name.lower() != b"x-request-id"
+                    if name.lower() not in {b"x-request-id", b"cache-control"}
                 ]
                 headers.append((b"x-request-id", str(request_id).encode("ascii")))
+                headers.append((b"cache-control", b"no-store"))
                 message = {**message, "headers": headers}
             await send(message)
 

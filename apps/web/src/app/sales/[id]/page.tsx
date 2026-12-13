@@ -6,6 +6,7 @@ import { RefreshButton } from "@/components/refresh-button";
 import { SaleLines, yen } from "@/components/sale-lines";
 import { productId } from "@/lib/product-input";
 import { readSales } from "@/lib/sale-management-api";
+import { requireWebSession } from "@/lib/web-session";
 export default async function SaleDetail({
   params,
   searchParams,
@@ -13,6 +14,7 @@ export default async function SaleDetail({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireWebSession();
   await connection();
   const { id } = await params;
   if (!productId.test(id)) notFound();

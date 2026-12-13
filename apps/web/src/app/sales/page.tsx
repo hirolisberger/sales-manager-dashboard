@@ -7,11 +7,13 @@ import { saleChoices } from "@/lib/sale-choices";
 import { japanDate } from "@/lib/sale-input";
 import { readSales } from "@/lib/sale-management-api";
 import { saleSearch, saleSearchParams } from "@/lib/sale-search";
+import { requireWebSession } from "@/lib/web-session";
 export default async function Sales({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireWebSession();
   await connection();
   const params = await searchParams;
   const parsed = saleSearch(params, japanDate());

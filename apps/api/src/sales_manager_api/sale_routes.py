@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from starlette.responses import JSONResponse
 
+from sales_manager_api.auth import Admin
 from sales_manager_api.aws import dynamodb_client
 from sales_manager_api.cursors import RevisionCursors, SaleCursors
 from sales_manager_api.errors import ApplicationError
@@ -20,7 +21,7 @@ from sales_manager_api.sales import SaleResult, SaleService
 router = APIRouter(prefix="/sales")
 
 
-def sale_service(request: Request):
+def sale_service(request: Request, principal: Admin):
     settings = request.app.state.settings
     if settings.app_env not in {"local", "test"}:
         raise ApplicationError(
@@ -29,7 +30,8 @@ def sale_service(request: Request):
     client = dynamodb_client(settings)
     try:
         yield SaleService(
-            DynamoRepository(client, settings.dynamodb_table, settings.store_id)
+            DynamoRepository(client, settings.dynamodb_table, settings.store_id),
+            actor=principal.actor_id,
         )
     finally:
         client.close()

@@ -5,7 +5,7 @@
 - この表は計画であり、実施・承認・公開の実績ではない。個人用台帳はローカル専用の `docs/PROGRESS.md` で管理し、共有する状態はREADME・各Dayの確認記録・PRに残す。
 - 各記事のタイトル・概要案は [ARTICLE_PLAN.md](ARTICLE_PLAN.md) にまとめる。この表では開発テーマ・成果物・確認項目を管理する。
 - 業務要件は [REQUIREMENTS.md](REQUIREMENTS.md)、概要は [README.md](../README.md) を参照する。小規模店舗・管理者のみ・税込整数円・整数数量を基本とし、日別・月別の集計切り替えと過去の売上参照を対象とする。
-- Day 17は2026-12-06にレビュー承認を受け、[PR #16](https://github.com/hirolisberger/sales-manager-dashboard/pull/16)でmainへマージ済み（f9c8e7d）。[day17タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day17)を同マージへ作成・pushし、feature/day17を保持した。同mainからfeature/day18を作成。Day 18のCSV取り込み・行検証・重複対策・画面と記事は実装完了・レビュー待ち。Day 19とQiita操作は別途の指示を待つ。
+- Day 18は2026-12-13にレビュー承認を受け、[PR #17](https://github.com/hirolisberger/sales-manager-dashboard/pull/17)でmainへマージ済み（47f760a）。[day18タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day18)を同マージへ作成・pushし、feature/day18を保持した。同mainからfeature/day19を作成。Day 19のCognito認証・管理者権限・Webセッションと記事は実装完了・レビュー待ち。Day 20とQiita操作は別途の指示を待つ。
 - 開発は毎日行う必要はなく、ユーザーの都合に合わせて進める。1回の作業は原則一つのDayを対象とし、実装・設定・設計などの成果物とMarkdown記事をセットで作成する。
 - 各Dayで検証を終えたらレビュー待ちにして停止する。対象Dayへの明示的な「レビューOK」とmainへのマージを経て、次のDayへ進む。
 - 次のDayへの着手には実装完了、必要な動作確認、記事Markdownの完成、レビュー承認が必要。Qiitaへの投稿・予約登録・公開完了は条件に含めない。修正指示はコードと記事の両方に反映する。
@@ -94,4 +94,6 @@ Day 13の成果物は[売上登録画面仕様](SALE_UI.md)、[コマンド解�
 
 Day 14の成果物は[売上管理画面仕様](SALE_MANAGEMENT_UI.md)、[コマンド解説](DAY14_COMMANDS.md)、[確認記録](DAY14_REVIEW.md)、[記事](../qiita/day14-sales-management-ui.md)。検索・詳細・履歴・訂正・取消を扱う。Day 14はPR #13・day14タグで完了。
 
-Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)は承認・マージ済み。Day 18の[CSV取り込み仕様](CSV_IMPORTS.md)、[コマンド解説](DAY18_COMMANDS.md)、[確認記録](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)はレビュー待ち。Day 19へはまだ進めない。
+Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)は承認・マージ済み。Day 18の[CSV取り込み仕様](CSV_IMPORTS.md)、[コマンド解説](DAY18_COMMANDS.md)、[確認記録](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)は承認・マージ済み。Day 19の[認証仕様](AUTHENTICATION.md)、[コマンド解説](DAY19_COMMANDS.md)、[確認記録](DAY19_REVIEW.md)、[記事](../qiita/day19-cognito-authentication-and-access-control.md)はレビュー待ち。Day 20へはまだ進めない。
+
+Day 22〜23ではDay 19のローカル用メモリーセッションを共有保存先へ移し、Secure Cookie・HTTPS・本番Cognito/JWKS・IAMを確定してから公開配備する。現在のlocal/test専用構成をそのまま本番へ公開しない。

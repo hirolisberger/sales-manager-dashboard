@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ImportForm } from "@/components/import-form";
+import { requireWebSession } from "@/lib/web-session";
 export const metadata: Metadata = { title: "売上CSV取り込み" };
-export default function Imports() {
+export default async function Imports() {
+  await requireWebSession();
   return (
     <>
       <div className="page-heading">

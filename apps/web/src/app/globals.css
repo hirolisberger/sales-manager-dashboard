@@ -1138,3 +1138,20 @@ footer {
 .import-form td {
   min-width: 80px;
 }
+
+.login-panel {
+  max-width: 520px;
+  margin: 32px auto;
+  padding: 32px;
+}
+.login-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+.session-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}

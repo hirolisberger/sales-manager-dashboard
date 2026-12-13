@@ -8,6 +8,7 @@ import {
 } from "@/lib/export-input";
 import { object, productId } from "@/lib/product-input";
 import type { ReportTotals } from "@/lib/report-input";
+import { sessionFetch } from "@/lib/session-fetch";
 export function ExportButton({
   criteria,
   expected,
@@ -57,7 +58,7 @@ export function ExportButton({
     setError(null);
     try {
       key.current ??= crypto.randomUUID();
-      const response = await fetch("/api/exports", {
+      const response = await sessionFetch("/api/exports", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -94,11 +95,14 @@ export function ExportButton({
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(`/api/exports/${job.job_id}/download`, {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(30000),
-      });
+      const response = await sessionFetch(
+        `/api/exports/${job.job_id}/download`,
+        {
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(30000),
+        },
+      );
       if (!response.ok) {
         await fail(response);
         return;

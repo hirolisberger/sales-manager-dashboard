@@ -6,11 +6,13 @@ import { SaleCancelForm } from "@/components/sale-cancel-form";
 import { SaleLines, yen } from "@/components/sale-lines";
 import { productId } from "@/lib/product-input";
 import { readSales } from "@/lib/sale-management-api";
+import { requireWebSession } from "@/lib/web-session";
 export default async function CancelSale({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireWebSession();
   await connection();
   const { id } = await params;
   if (!productId.test(id)) notFound();

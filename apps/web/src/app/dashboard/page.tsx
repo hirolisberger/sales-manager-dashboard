@@ -9,6 +9,7 @@ import { readReports } from "@/lib/report-api";
 import { dashboardQuery } from "@/lib/report-input";
 import { saleChoices } from "@/lib/sale-choices";
 import { japanDate } from "@/lib/sale-input";
+import { requireWebSession } from "@/lib/web-session";
 export const metadata: Metadata = { title: "売上ダッシュボード" };
 const yen = new Intl.NumberFormat("ja-JP", {
   style: "currency",
@@ -20,6 +21,7 @@ export default async function Dashboard({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireWebSession();
   await connection();
   const today = japanDate();
   const parsed = dashboardQuery(await searchParams, today);

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { LogoutButton } from "@/components/logout-button";
 import { Navigation } from "@/components/navigation";
+import { readWebSession } from "@/lib/web-session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +10,12 @@ export const metadata: Metadata = {
   description: "小規模店舗の商品と売上を管理するワークスペース。",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const session = await readWebSession();
   return (
     <html lang="ja">
       <body>
@@ -35,7 +42,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="workspace">
             <header className="topbar">
               <span>店舗ワークスペース</span>
-              <span className="environment-badge">ローカル開発</span>
+              <div className="session-controls">
+                <span className="environment-badge">ローカル開発</span>
+                {session && <LogoutButton />}
+              </div>
             </header>
             <main id="main-content" tabIndex={-1}>
               {children}

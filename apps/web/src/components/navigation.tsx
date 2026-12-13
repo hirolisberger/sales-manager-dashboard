@@ -40,15 +40,6 @@ export function Navigation() {
           </li>
         ))}
       </ul>
-      <p className="nav-label upcoming-label">これから使える機能</p>
-      <ul className="upcoming-list">
-        {["ログイン"].map((label) => (
-          <li key={label}>
-            <span>{label}</span>
-            <span className="upcoming-tag">準備中</span>
-          </li>
-        ))}
-      </ul>
     </nav>
   );
 }

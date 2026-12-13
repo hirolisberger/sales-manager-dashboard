@@ -42,3 +42,5 @@ Day 15でGET /reports/sales・GET /reports/productsを追加した。仕様は[R
 Day 17のCSV生成・S3保存・API経由の取得は[CSV仕様](../../docs/CSV_EXPORTS.md)、[手順](../../docs/DAY17_COMMANDS.md)、[検証](../../docs/DAY17_REVIEW.md)を参照する。S3クライアントも個人の資格情報から分離し、業務APIはlocal/test専用。
 
 Day 18の事前検証と原子的な一括登録は[CSV取り込み仕様](../../docs/CSV_IMPORTS.md)、[手順](../../docs/DAY18_COMMANDS.md)、[結果](../../docs/DAY18_REVIEW.md)を参照。POST /imports/sales/previewとPOST /imports/salesを追加し、要求キー・取込元IDの二重の重複防止を行う。
+
+Day 19から業務APIは認証必須。[認証仕様](../../docs/AUTHENTICATION.md)、[起動/確認手順](../../docs/DAY19_COMMANDS.md)、[結果](../../docs/DAY19_REVIEW.md)を参照。sales-manager-authでGit対象外のローカル用アカウント/設定を準備する。CognitoのJWT・管理者グループを検証して操作者を渡し、health以外の無認証業務要求を拒否する（loginは公開）。実AWSは引き続き未対応。

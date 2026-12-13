@@ -7,6 +7,7 @@ import {
   type SaleSnapshot,
   validReason,
 } from "@/lib/sale-record";
+import { sessionFetch } from "@/lib/session-fetch";
 export function SaleCancelForm({ snapshot }: { snapshot: SaleSnapshot }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -40,7 +41,7 @@ export function SaleCancelForm({ snapshot }: { snapshot: SaleSnapshot }) {
     setRequestId(undefined);
     const op = attempt.current;
     try {
-      const r = await fetch(`/api/sales/${snapshot.sale.id}/cancel`, {
+      const r = await sessionFetch(`/api/sales/${snapshot.sale.id}/cancel`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
