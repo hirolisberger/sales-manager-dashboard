@@ -129,6 +129,7 @@ try {
   await until(()=>evaluate(`(()=>{const f=document.querySelector('.login-form');return f&&Object.keys(f).some(k=>k.startsWith('__reactProps$')&&typeof f[k]?.onSubmit==='function');})()`),'login hydrated');
   await evaluate("document.querySelector('.login-form').requestSubmit()");
  };
+ const noBusinessMenu=()=>evaluate(`!document.querySelector('aside.sidebar, nav[aria-label="メインナビゲーション"], .topbar, .app-shell') && !!document.querySelector('main.auth-main .login-form')`);
  const browserPost=async(path,body)=>evaluate(`(async()=>{const r=await fetch(${JSON.stringify(path)},{method:'POST',headers:{'Content-Type':'application/json',...(${JSON.stringify(path)}==='/api/imports/preview'?{}:{'Idempotency-Key':crypto.randomUUID()})},body:JSON.stringify(${JSON.stringify(body)}),cache:'no-store'});return {status:r.status,body:await r.json()};})()`);
  const browserGet=async(path)=>evaluate(`(async()=>{const r=await fetch(${JSON.stringify(path)});return {status:r.status,body:await r.json()};})()`);
  for(const path of ['/','/products','/products/new','/sales','/sales/new','/dashboard','/exports','/imports','/connection']){
@@ -137,10 +138,13 @@ try {
  checks.push('all_business_pages_redirect_without_session_and_no_store');
  assert.equal((await fetch(webUrl+'/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,401);
  await open('/dashboard','/login');await waitText('管理者ログイン');await screenshot('desktop-login');checks.push('unauthenticated_bff_write_rejected_and_direct_page_login');
+ assert(await noBusinessMenu());checks.push('unauthenticated_login_has_no_sidebar_or_workspace_shell');
  await login('demo-admin','wrong-local-dummy');await waitText('ユーザー名またはパスワード');checks.push('wrong_password_safe_message_no_session');
  for(const name of ['demo-viewer','demo-other-store']){await login(name,credentials[name]);await waitText('この店舗の管理者として操作する権限がありません。');}
  checks.push('non_admin_and_other_store_cannot_start_web_session');
  await login('demo-admin',credentials['demo-admin']);await until(()=>evaluate("location.pathname==='/'&&document.readyState==='complete'"),'signed-in home');await waitText('コーヒー');
+ assert(await evaluate(`!!document.querySelector('aside.sidebar nav[aria-label="メインナビゲーション"]') && !document.querySelector('main.auth-main')`));
+ await open('/login','/');await waitText('コーヒー');assert(!(await hasText('管理者ログイン')));checks.push('signed_in_login_url_redirects_to_home');
  const cookies=(await send('Network.getCookies',{urls:[webUrl]})).cookies;const cookie=cookies.find(c=>c.name==='sales_session');assert(cookie&&cookie.httpOnly&&cookie.sameSite==='Strict'&&!cookie.secure&&cookie.path==='/'&&/^[A-Za-z0-9_-]{43}$/.test(cookie.value));assert(cookie.expires<=Date.now()/1000+901);assert(!(await evaluate("document.cookie.includes('sales_session')")));assert(await evaluate("localStorage.length===0&&sessionStorage.length===0"));
  let cookieHeader='sales_session='+cookie.value;await screenshot('desktop-home');checks.push('opaque_httponly_strict_cookie_login_ssr_home_no_web_storage_tokens');
  const relogin=await browserPost('/api/auth/login',{username:'demo-admin',password:credentials['demo-admin']});assert.deepEqual(relogin.body,{ok:true});
@@ -171,10 +175,14 @@ await open('/dashboard?start_date=2026-01-01&end_date=2026-01-02','/dashboard');
  const fake=await fetch(webUrl+'/api/products',{method:'POST',headers:{Origin:webUrl,Cookie:cookieHeader+'X','Content-Type':'application/json'},body:'{}'});assert.equal(fake.status,401);checks.push('cross_origin_and_tampered_session_cannot_write');
  const logout=await browserPost('/api/auth/logout',{});assert.equal(logout.status,200);
  assert.equal((await fetch(webUrl+'/api/products',{method:'POST',headers:{Origin:webUrl,Cookie:cookieHeader,'Content-Type':'application/json'},body:'{}'})).status,401);
- await open('/products','/login');await waitText('管理者ログイン');checks.push('logout_deletes_server_session_and_old_cookie_is_rejected');
+ await open('/products','/login');await waitText('管理者ログイン');assert(await noBusinessMenu());checks.push('logout_deletes_server_session_and_old_cookie_is_rejected');
  await login('demo-admin-2',credentials['demo-admin-2']);await until(()=>evaluate("location.pathname==='/'&&document.readyState==='complete'"),'second admin');await open('/products');await waitText('認証確認の商品');checks.push('second_admin_same_store_same_pages_and_shared_products');
- const secondCookie=(await send('Network.getCookies',{urls:[webUrl]})).cookies.find(c=>c.name==='sales_session');assert(secondCookie);await send('Network.deleteCookies',{name:'sales_session',url:webUrl});await open('/imports','/login');checks.push('missing_or_expired_browser_cookie_requires_login');
- await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await open('/login');assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await screenshot('mobile-login');checks.push('390px_login_form_no_overflow');
+ const secondCookie=(await send('Network.getCookies',{urls:[webUrl]})).cookies.find(c=>c.name==='sales_session');assert(secondCookie);await send('Network.deleteCookies',{name:'sales_session',url:webUrl});
+ await until(()=>evaluate(`(()=>{const a=document.querySelector('nav a[href="/imports"]');return a&&Object.keys(a).some(k=>k.startsWith('__reactProps$')&&typeof a[k]?.onClick==='function');})()`),'navigation hydrated');
+ await evaluate(`document.querySelector('nav a[href="/imports"]').click()`);
+ await until(()=>evaluate(`location.pathname==='/login' && !!document.querySelector('.login-form')`),'client navigation to login');
+ assert(await noBusinessMenu());checks.push('missing_or_expired_cookie_client_navigation_hides_business_menu');
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await open('/login');assert(await noBusinessMenu());assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await screenshot('mobile-login');checks.push('390px_login_form_no_overflow');
  assert.equal(exceptions.length,0);assert(!network.some(url=>url.startsWith(apiUrl)||url.startsWith('http://127.0.0.1:4566')));checks.push('same_origin_browser_only_no_python_cognito_or_js_exceptions');
  result={check_count:checks.length,checks,real_api:true,browser:'headless Chrome with isolated profile',viewport_widths:[1365,390],runtime:'production Next.js',temporary_servers_stopped:true};
 } catch (error) {

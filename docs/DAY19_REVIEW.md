@@ -23,7 +23,7 @@ Pythonはauth.py・auth_routes.py・auth_setup.py、設定・SDK・API各依存�
 | Node.js | npm --prefix apps/web test：524件成功、認証/セッション22件追加 |
 | Web静的・型・ビルド | npm --prefix apps/web run lint / typecheck / build：成功 |
 | 実Cognito/API | python scripts/verify_day19_auth.py：8項目成功 |
-| 実Cognito/本番Chrome/dev | python scripts/verify_day19_auth.py --browser：上の8項目＋ブラウザー18項目＋隔離dev1項目＝27項目成功 |
+| 実Cognito/本番Chrome/dev | python scripts/verify_day19_auth.py --browser：上の8項目＋ブラウザー20項目＋隔離dev1項目＝29項目成功 |
 | 手動手順の確認 | 生成api.envを使う専用API・本番Next.jsでhealth 200、未認証401、ログイン、認証済みSSR、ログアウトを確認。DEBUGログにも生成パスワード/JWTなし |
 | 準備CLI | sales-manager-authの初回で商品2件/売上0件/アカウント4件。再実行でprepared:false、既存データ保持 |
 | 配布物 | sdist/wheelを作り、ハッシュ付き実行時依存だけの別仮想環境でソース外のwheelからJWT/crypto・準備CLI・20操作を読込確認 |
@@ -51,7 +51,7 @@ healthの無依存、awsモードでのSDK生成前拒否、全業務ルート�
 
 実Cognitoの15分期限を待つ試験は行わず、署名済み期限切れJWTの拒否とサーバーセッション期限は単体試験で確認した。ブラウザーのCookie消失時の誘導も確認したが、即時JWT失効や実AWS検証の代替とはしない。
 
-### ブラウザー18項目と隔離dev
+### ブラウザー20項目と隔離dev
 
 専用本番Next.js・Chromeプロファイルを使い、未認証のページ誘導/書込拒否、誤パスワード、非管理者/別店舗、HttpOnly/Strict・不透明Cookie、Web Storageへトークンなしを確認。再ログイン時の旧Cookie失効と、ブラウザー向け応答がok:trueだけであることも確認した。
 
@@ -83,3 +83,11 @@ healthの無依存、awsモードでのSDK生成前拒否、全業務ルート�
 全WebソースのGit対象、Next.js依存/ロック・Compose/infra・Day 0〜18記事本文の不変を確認。文書84本・相対475リンク・シェル292ブロック、YAML/JSON構文・git diff --checkが成功。検査は今回の公開候補で、履歴を書き換えない。検査用コピーは削除した。
 
 実装・記事・検証のレビュー対象は620f26d2a5182ff40b41fcf06a3517da3f33323f。このハッシュの記録だけを別コミットにする。Gitアーカイブ273ファイルに全Webルート・API認証を含み、私用資料・認証ファイル・生成したパスワードを含まないことを確認した。feature/day19をGitHubへpushし、既定どおりユーザーのブラウザーでmain向けPRを作成する。PRは未作成で、.cache/day19-pr-title.txt、day19-pr-body.md、day19-pr-url.txtへタイトル・本文・作成リンクを用意する。承認前にmainマージ・day19タグ・Day 20・Qiita操作へ進まない。
+
+## 2026-12-13：ログイン画面を独立した表示へ修正
+
+ユーザーの動作確認OKと、ログイン画面には左メニューが不要という修正指示を受けた。全体のレビュー承認とは扱わず、feature/day19で対応した。
+
+未ログイン時はサイドバー・業務用ヘッダーを描画せず、ログインフォームだけを中央に表示する。ログイン後の業務用UIをworkspace-shell.tsxへ分け、クライアント側の遷移でログイン画面へ戻った場合もメニューを残さない。ログイン済みで/loginを開く場合はホームへ誘導する。表示変更と独立したページ/APIの認証は維持する。記事・仕様・手順も更新した。
+
+追加した確認は、未ログイン時の業務用UIのDOM不在と、ログイン済みでの/loginからの誘導。既存のログアウトとCookie消失の確認も、メニュー不在とクライアント遷移まで確認するよう補強した。モバイルのログインフォーム、隔離devでのログイン前後のサイドバーも確認する。修正後はNode524件、Biome・型・本番build、実Cognito/API8項目・Chrome20項目・隔離dev1項目の29項目が成功した。APIソースは変更していないためPython全体の再実行は行わず、修正した画面と認証後の業務操作を実接続で確認した。1365/390pxの画像を目視確認し、メニュー不在・中央配置・横にはみ出さないことを確認した。公開候補274ファイルのGitleaks検出0と、生成パスワードの実値照合・Git除外・文書84本/相対475リンク/シェル292ブロックを確認。最新対象コミットは確定後に追記する。

@@ -65,6 +65,10 @@ def run_browser(base, pool, out, env):
                     stderr=subprocess.STDOUT,
                 )
                 wait_server(dev, web + "/login")
+                with HTTP.open(web + "/login", timeout=30) as response:
+                    text = response.read().decode()
+                    assert 'class="auth-main"' in text and "<aside" not in text
+                    assert 'aria-label="メインナビゲーション"' not in text
                 request = Request(
                     web + "/api/auth/login",
                     data=json.dumps(
@@ -83,6 +87,9 @@ def run_browser(base, pool, out, env):
                 ) as response:
                     text = response.read().decode()
                     assert response.status == 200 and "コーヒー" in text
+                    assert (
+                        "<aside" in text and 'aria-label="メインナビゲーション"' in text
+                    )
                 request = Request(
                     web + "/api/auth/logout",
                     data=b"{}",
