@@ -52,6 +52,13 @@ class Settings(BaseSettings):
         default="demo", validation_alias="STORE_ID", pattern=r"^[a-z0-9-]{1,32}$"
     )
 
+    cognito_pool_id: str = Field(
+        default="", validation_alias="COGNITO_POOL_ID", max_length=128
+    )
+    cognito_client_id: str = Field(
+        default="", validation_alias="COGNITO_CLIENT_ID", max_length=128
+    )
+
     @model_validator(mode="after")
     def check_environment_boundary(self) -> Self:
         if self.app_env == "aws":
@@ -82,5 +89,5 @@ def load_settings(env_file: Path | None = None) -> Settings:
     except ValueError, OSError:
         raise ConfigurationError(
             "設定を読み込めません。指定ファイルとAPP_ENV・LOG_LEVEL・"
-            "AWS_REGION・AWS_ENDPOINT_URL・DYNAMODB_TABLE・STORE_ID・S3_EXPORT_BUCKETを確認してください。"
+            "AWS_REGION・AWS_ENDPOINT_URL・DYNAMODB_TABLE・STORE_ID・S3_EXPORT_BUCKET・COGNITO_POOL_ID・COGNITO_CLIENT_IDを確認してください。"
         ) from None

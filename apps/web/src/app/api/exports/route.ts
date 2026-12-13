@@ -1,4 +1,7 @@
 import { exportWrite } from "@/lib/export-proxy";
+import { withWebSession } from "@/lib/web-session";
 export async function POST(request: Request) {
-  return exportWrite(request, process.env.API_BASE_URL);
+  return withWebSession(request, async (fetcher) =>
+    exportWrite(request, process.env.API_BASE_URL, fetcher),
+  );
 }

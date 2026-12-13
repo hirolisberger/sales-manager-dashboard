@@ -3,9 +3,11 @@ import { connection } from "next/server";
 import { ConnectionError } from "@/components/connection-error";
 import { RefreshButton } from "@/components/refresh-button";
 import { loadApi } from "@/lib/api";
+import { requireWebSession } from "@/lib/web-session";
 
 export const metadata: Metadata = { title: "接続確認" };
 export default async function ConnectionPage() {
+  await requireWebSession();
   await connection();
   const result = await loadApi((api) => api.getHealth());
   return (

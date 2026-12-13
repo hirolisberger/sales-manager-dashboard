@@ -11,7 +11,7 @@ API_BASE_URL=http://127.0.0.1:8000 npm --prefix apps/web run dev
 
 API_BASE_URLはNext.jsサーバー専用で、Day 11はloopbackのHTTPだけを許可する。APIは別ターミナルで起動する。詳細な準備・コマンドの意味は[DAY11_COMMANDS.md](../../docs/DAY11_COMMANDS.md)、責務と表示の仕様は[WEB_FOUNDATION.md](../../docs/WEB_FOUNDATION.md)、検証は[DAY11_REVIEW.md](../../docs/DAY11_REVIEW.md)を参照する。
 
-testはNode標準テスト、lintはBiome、typecheckはtsc、本番build/startもnpm scriptsで実行する。依存バージョンはpackage-lock.jsonで固定する。参照はServer Components、変更は同一originのRoute HandlerからAPIを呼び、ブラウザーへ接続先や秘密情報を公開しない。認証は未実装なのでローカル確認用として扱う。
+testはNode標準テスト、lintはBiome、typecheckはtsc、本番build/startもnpm scriptsで実行する。依存バージョンはpackage-lock.jsonで固定する。参照はServer Components、変更は同一originのRoute HandlerからAPIを呼び、ブラウザーへ接続先や秘密情報を公開しない。Day 19で認証を追加したが、共有セッション・HTTPS等の本番構成は未検証のため、引き続きローカル確認用として扱う。
 
 Day 12の手順は[DAY12_COMMANDS.md](../../docs/DAY12_COMMANDS.md)、画面仕様は[PRODUCT_UI.md](../../docs/PRODUCT_UI.md)、検証は[DAY12_REVIEW.md](../../docs/DAY12_REVIEW.md)。ブラウザーで/productsから操作できる。
 
@@ -24,3 +24,5 @@ Day 16は/dashboardで期間・日別/月別・商品を選び、主要指標・
 Day 17は/exportsとダッシュボードからCSVを生成・ダウンロードする。[手順](../../docs/DAY17_COMMANDS.md)、[CSV仕様](../../docs/CSV_EXPORTS.md)、[検証](../../docs/DAY17_REVIEW.md)を参照。同じ要求の再試行と、新しい時点の再出力を分ける。
 
 Day 18は/importsへ専用CSVの選択・検証・確認登録・結果表示を追加する。入力エラー、状態変更、通信失敗の再試行を区別する。[手順](../../docs/DAY18_COMMANDS.md)、[CSV取り込み仕様](../../docs/CSV_IMPORTS.md)、[結果](../../docs/DAY18_REVIEW.md)を参照。
+
+Day 19は/loginとサーバー側セッションを追加し、各業務ページ・Route Handlerで認証を確認する。JWTはサーバーのメモリー、Cookieは不透明IDのみ。同一originの書込制限も維持する。[手順](../../docs/DAY19_COMMANDS.md)、[仕様](../../docs/AUTHENTICATION.md)、[結果](../../docs/DAY19_REVIEW.md)を参照。Node.js再起動でログインし直す。共有保存先とSecure Cookieは公開配備前に整える。

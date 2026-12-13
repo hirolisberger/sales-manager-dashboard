@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./web-session";
 import "server-only";
 import { ApiError } from "./api-client";
 import { createProductClient, ProductApiError } from "./product-client";
@@ -10,7 +11,12 @@ export async function readProducts<T>(
   try {
     return {
       ok: true,
-      data: await read(createProductClient(process.env.API_BASE_URL)),
+      data: await read(
+        createProductClient(
+          process.env.API_BASE_URL,
+          await authenticatedFetch(),
+        ),
+      ),
     };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;

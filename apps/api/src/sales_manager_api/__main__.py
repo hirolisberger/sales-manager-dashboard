@@ -34,6 +34,9 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(
         level=settings.log_level, format="%(levelname)s %(name)s %(message)s"
     )
+    # SDK debug traces can contain credentials and token responses.
+    for name in ("botocore", "boto3", "urllib3"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     uvicorn.run(
         create_app(settings),
         host="127.0.0.1",

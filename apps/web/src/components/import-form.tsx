@@ -10,6 +10,7 @@ import {
   validPreview,
 } from "@/lib/import-input";
 import { object, productId } from "@/lib/product-input";
+import { sessionFetch } from "@/lib/session-fetch";
 
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 type Pending = {
@@ -68,7 +69,7 @@ export function ImportForm() {
     if (attempt) pending.current = attempt;
     let knownRejection = false;
     try {
-      const response = await fetch(
+      const response = await sessionFetch(
         commit ? "/api/imports" : "/api/imports/preview",
         {
           method: "POST",

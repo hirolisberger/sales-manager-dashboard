@@ -8,10 +8,13 @@ import { ApiError } from "@/lib/api-client";
 import { createProductClient } from "@/lib/product-client";
 import { CatalogError, readSaleCatalog } from "@/lib/sale-catalog";
 import { japanDate } from "@/lib/sale-input";
+import { authenticatedFetch, requireWebSession } from "@/lib/web-session";
 
 export const metadata: Metadata = { title: "売上登録" };
 export default async function NewSale() {
+  await requireWebSession();
   await connection();
+  const fetcher = await authenticatedFetch();
   const deadline = Date.now() + 10_000;
   let content: ReactNode;
   try {
@@ -20,7 +23,7 @@ export default async function NewSale() {
       if (remaining < 1) throw new CatalogError();
       return createProductClient(
         process.env.API_BASE_URL,
-        fetch,
+        fetcher,
         Math.min(5000, remaining),
       ).listActiveOptions(cursor);
     });

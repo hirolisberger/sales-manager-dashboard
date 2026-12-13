@@ -80,3 +80,7 @@ Next.jsは/imports、import-form.tsx、入出力検証・APIクライアント�
 ユーザーのNo module named 'yaml'を、手順書にあったAPI仕様検証コマンドで再現した。PyYAML・jsonschema・openapi-spec-validatorはinfra/local-awsのcontractsグループに定義済みだが、Day 18の同期・実行コマンドに--group contractsがなかった。前回の成功記録では、必要なパッケージがない環境での手順の再現性を確認できていなかった。
 
 DAY18_COMMANDS.mdの同期・検証コマンド、この記事に対応するQiita原稿、上の検証表を修正した。新規の隔離仮想環境でも、--locked --group contractsによる同期と検証で6グループの成功を確認した。依存定義・ロックファイル、アプリケーションコード、MiniStack・保存データは変更していない。追加のアプリ動作試験は行わず、今回変えたコマンドと文書を検証対象にした。修正後もDay 18はレビュー待ちで、承認・次のDay開始・Qiita操作は行わない。
+
+## 承認・PR・タグの完了記録（2026-12-13）
+
+ユーザーがPRと文書レビュー完了、Day 19開始を明示。最新対象f0aa247を[PR #17](https://github.com/hirolisberger/sales-manager-dashboard/pull/17)でmainへマージ済み。GitHub公開APIでマージ日時2026-12-13T14:43:46+09:00、47f760aebe079d1589b5e64e06401dab699bad88と提出とのツリー一致を確認した。mainをff-only同期し、同マージに注釈付き[day18タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day18)を作成・push済み。feature/day18を保持し、同mainからfeature/day19を作成。承認済みのコード・記事本文は変更せず、この完了記録だけを追加する。Qiita操作なし。

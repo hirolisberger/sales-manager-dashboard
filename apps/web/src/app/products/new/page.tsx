@@ -1,5 +1,7 @@
 import { ProductForm } from "@/components/product-form";
-export default function NewProduct() {
+import { requireWebSession } from "@/lib/web-session";
+export default async function NewProduct() {
+  await requireWebSession();
   return (
     <>
       <div className="page-heading">

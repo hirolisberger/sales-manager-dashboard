@@ -6,7 +6,7 @@ Day 4の設計は2026-10-30に承認済み（対象21307cc）。正本はYAML形
 
 ## エンドポイント
 
-Day 18までにhealth・商品4操作・売上6操作・集計2操作・CSV出力3操作・CSV取り込み2操作の全18操作を実装済み。[CSV仕様](CSV_EXPORTS.md)と[確認記録](DAY17_REVIEW.md)を参照する。認証はDay 19以降。
+Day 18までにhealth・商品4操作・売上6操作・集計2操作・CSV出力3操作・CSV取り込み2操作の全18操作をDay 18で実装し、Day 19の認証2操作を加えて現在は20操作。[CSV仕様](CSV_EXPORTS.md)と[確認記録](DAY17_REVIEW.md)を参照する。Day 19で認証を実装済み。
 
 | メソッド・パス | 用途・成功応答 |
 | --- | --- |
@@ -36,7 +36,7 @@ Day 18までにhealth・商品4操作・売上6操作・集計2操作・CSV出�
 - サーバーが明細ID・商品スナップショット・金額・状態・版・操作者・日時を確定する。クライアントは合計や操作者を指定できない。
 - 日付は`YYYY-MM-DD`、時刻はUTCのタイムゾーン付きISO 8601、IDはUUID。版は1〜2,147,483,647で上限到達時は更新を拒否する。
 - 商品単価・売上合計の上限は[保存設計](DATA_MODEL.md)を参照。集計結果もJavaScriptの安全な整数上限9,007,199,254,740,991を超えたらエラーにし、精度を落として返さない。
-- `/health`以外は最終形でBearer JWTと管理者権限を必須にする。認証はDay 19に実装する。それまではローカルだけの開発構成とし、未認証の業務APIを実AWSへ公開しない。
+- `/health`と`/auth/login`以外の業務API・`/auth/me`は、Day 19でBearer JWTと店舗の管理者権限を必須にした。現在もlocal/test専用で、認証がなくても実AWSへ公開しない。
 
 ## 絞り込み・集計・ページング
 
@@ -96,7 +96,7 @@ detailsの各要素は`path`、`code`、`message`。内部スタック、トー�
 
 当初の非同期案を上限付き同期生成へ具体化した。POSTは生成・S3保存と出力情報の確定後に201を返し、状態はcompletedだけ。同じ要求キー・条件は最初の結果を再送し、条件が異なれば409。GET情報・ダウンロードは完了から24時間で410となり、自動削除期限とは分ける。download_urlはAPI内の相対パス。S3署名付きURLを返さず、/exports/{job_id}/downloadでサイズ・SHA-256を照合して配信する。最大10,000明細・2MiB。
 
-S3とDynamoDBは一つのトランザクションではなく、成否不明時には未参照オブジェクトが残りうる。[CSV仕様](CSV_EXPORTS.md)に再送・保持・残課題を記載した。現時点の操作者はlocal-admin固定で、業務APIはlocal/test専用。awsモードではSDK生成前に拒否する。YAMLのBearerAuthはDay 19の最終設計。
+S3とDynamoDBは一つのトランザクションではなく、成否不明時には未参照オブジェクトが残りうる。[CSV仕様](CSV_EXPORTS.md)に再送・保持・残課題を記載した。Day 17時点では操作者local-admin固定だったが、Day 19から検証したsubを使う。業務APIはlocal/test専用で、awsモードはSDK生成前に拒否する。YAMLのBearerAuthをDay 19で適用済み。
 
 ## 検証資料
 
@@ -111,3 +111,7 @@ Day 15の集計では1,000 Query・50,000売上・商品別1,000種類を上限�
 ## Day 18のCSV取り込み
 
 POST /imports/sales/previewは読取専用で200 valid=falseにも行/列エラーを返す。POST /imports/salesはcsv_text・preview_hashとUUIDのIdempotency-Keyで新規分を原子的に登録し201を返す。CSV・商品・重複情報を再検証し、状態の変化は409 PREVIEW_CHANGED。取込元IDの内容不一致はCSVエラー。同じ要求キーの結果は再送する。入出力は[OpenAPI YAML](contracts/openapi.yaml)、上限・状態・応答・ローカル制限は[取り込み仕様](CSV_IMPORTS.md)を参照。
+
+## Day 19のログインと認証
+
+POST /auth/loginはCognitoのログインと署名・権限検証を行い、サーバー間用途のaccess_token・token_type・expires_at・actor_id・store_idを返す。GET /auth/meと業務ルートはBearer必須。healthとloginのみ認証不要。不正/期限切れは401、管理者/店舗権限なしは403、設定/JWKS障害は503。新規2操作を含め20操作。[詳細](AUTHENTICATION.md)、[検証](DAY19_REVIEW.md)を参照。ブラウザー向けのNext.jsログイン応答はok:trueのみで、JWTを返さない。

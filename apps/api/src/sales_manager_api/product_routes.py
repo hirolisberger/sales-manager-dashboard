@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request
 from starlette.responses import JSONResponse
 
+from sales_manager_api.auth import Admin
 from sales_manager_api.aws import dynamodb_client
 from sales_manager_api.cursors import ProductCursors
 from sales_manager_api.errors import ApplicationError
@@ -22,7 +23,7 @@ from sales_manager_api.repository import DynamoRepository
 router = APIRouter(prefix="/products")
 
 
-def product_service(request: Request):
+def product_service(request: Request, principal: Admin):
     settings = request.app.state.settings
     if settings.app_env not in {"local", "test"}:
         raise ApplicationError(
@@ -33,6 +34,7 @@ def product_service(request: Request):
         yield ProductService(
             DynamoRepository(client, settings.dynamodb_table, settings.store_id),
             ProductCursors(request.app.state.product_cursor_key),
+            actor=principal.actor_id,
         )
     finally:
         client.close()

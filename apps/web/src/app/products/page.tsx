@@ -4,6 +4,7 @@ import { ConnectionError } from "@/components/connection-error";
 import { RefreshButton } from "@/components/refresh-button";
 import { readProducts } from "@/lib/product-api";
 import { productQuery } from "@/lib/product-input";
+import { requireWebSession } from "@/lib/web-session";
 
 const yen = new Intl.NumberFormat("ja-JP", {
   style: "currency",
@@ -14,6 +15,7 @@ export default async function Products({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireWebSession();
   await connection();
   const params = await searchParams;
   const query = productQuery(params);

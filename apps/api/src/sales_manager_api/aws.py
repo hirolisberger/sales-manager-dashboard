@@ -50,3 +50,9 @@ def dynamodb_client(settings: Settings):
 
 def s3_client(settings: Settings):
     return _client(settings, "s3")
+
+
+def cognito_client(settings: Settings):
+    if settings.app_env not in {"local", "test"}:
+        raise ValueError("Cognito client is local/test only in Day 19")
+    return _client(settings, "cognito-idp")

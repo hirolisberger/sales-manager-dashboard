@@ -7,11 +7,13 @@ import { productId } from "@/lib/product-input";
 import { saleChoices } from "@/lib/sale-choices";
 import { japanDate } from "@/lib/sale-input";
 import { readSales } from "@/lib/sale-management-api";
+import { requireWebSession } from "@/lib/web-session";
 export default async function EditSale({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireWebSession();
   await connection();
   const { id } = await params;
   if (!productId.test(id)) notFound();

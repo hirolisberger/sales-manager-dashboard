@@ -11,6 +11,7 @@ import {
   parseProductForm,
   productId,
 } from "@/lib/product-input";
+import { sessionFetch } from "@/lib/session-fetch";
 
 type Attempt = {
   key: string;
@@ -77,7 +78,7 @@ export function ProductForm({ snapshot }: { snapshot?: ProductSnapshot }) {
     setErrors({});
     setRequestId(undefined);
     try {
-      const response = await fetch(
+      const response = await sessionFetch(
         product ? `/api/products/${product.id}` : "/api/products",
         {
           method: product ? "PATCH" : "POST",

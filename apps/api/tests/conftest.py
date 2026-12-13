@@ -6,7 +6,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 
 @pytest.fixture(autouse=True)
-def isolated_settings(monkeypatch):
+def isolated_settings(monkeypatch, request):
     for name in (
         "APP_ENV",
         "LOG_LEVEL",
@@ -15,8 +15,22 @@ def isolated_settings(monkeypatch):
         "DYNAMODB_TABLE",
         "STORE_ID",
         "S3_EXPORT_BUCKET",
+        "COGNITO_POOL_ID",
+        "COGNITO_CLIENT_ID",
     ):
         monkeypatch.delenv(name, raising=False)
+    # Legacy business-unit fixtures mock identity; test_auth exercises the real gate.
+    # No runtime environment flag can disable authentication.
+    if request.node.path.name != "test_auth.py":
+        from sales_manager_api.auth import CognitoAuth, Principal
+
+        monkeypatch.setattr(
+            CognitoAuth,
+            "principal",
+            lambda self, headers: Principal(
+                "local-admin", self.settings.store_id, 2**31
+            ),
+        )
 
 
 @pytest.fixture
