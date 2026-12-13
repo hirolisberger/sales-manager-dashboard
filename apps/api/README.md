@@ -40,3 +40,5 @@ Day 11の[Next.js画面](../../docs/WEB_FOUNDATION.md)は、このAPIのhealth�
 Day 15でGET /reports/sales・GET /reports/productsを追加した。仕様は[REPORTS.md](../../docs/REPORTS.md)、準備・curl・自動試験は[DAY15_COMMANDS.md](../../docs/DAY15_COMMANDS.md)、結果は[DAY15_REVIEW.md](../../docs/DAY15_REVIEW.md)。認証前のlocal/test専用で、集計画面は後続Day。
 
 Day 17のCSV生成・S3保存・API経由の取得は[CSV仕様](../../docs/CSV_EXPORTS.md)、[手順](../../docs/DAY17_COMMANDS.md)、[検証](../../docs/DAY17_REVIEW.md)を参照する。S3クライアントも個人の資格情報から分離し、業務APIはlocal/test専用。
+
+Day 18の事前検証と原子的な一括登録は[CSV取り込み仕様](../../docs/CSV_IMPORTS.md)、[手順](../../docs/DAY18_COMMANDS.md)、[結果](../../docs/DAY18_REVIEW.md)を参照。POST /imports/sales/previewとPOST /imports/salesを追加し、要求キー・取込元IDの二重の重複防止を行う。

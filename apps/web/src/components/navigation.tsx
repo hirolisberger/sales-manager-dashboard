@@ -15,7 +15,8 @@ export function Navigation() {
           { href: "/sales", label: "売上検索", mark: "04" },
           { href: "/dashboard", label: "売上集計", mark: "05" },
           { href: "/exports", label: "CSV出力", mark: "06" },
-          { href: "/connection", label: "接続確認", mark: "07" },
+          { href: "/imports", label: "CSV取り込み", mark: "07" },
+          { href: "/connection", label: "接続確認", mark: "08" },
         ].map(({ href, label, mark }) => (
           <li key={href}>
             <Link

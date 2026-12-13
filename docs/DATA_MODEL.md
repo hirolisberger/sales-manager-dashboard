@@ -107,3 +107,7 @@ HTTPでの認証・厳格な入力処理・カーソル、実製品の保存層�
 ## Day 17のCSV保存情報
 
 店舗接頭辞付きのPK=STORE#店舗#EXPORTS、SK=JOB#出力UUIDへ出力情報とサーバー指定S3キー・操作者を保存する。REQUEST#操作者/KEY#要求UUIDの最初の応答と2項目トランザクションで確定する。S3自体はこのトランザクションに含まれない。生成後のファイルを更新せず、取得可能期限24時間とデータの清掃を分ける。詳細は[CSV仕様](CSV_EXPORTS.md)。
+
+## Day 18の取込元IDと一括保存
+
+PK=STORE#店舗#CSV_IMPORT_IDS、SK=EXTERNAL#取込元売上IDに業務内容fingerprintとsale_idを永続保存する。新規1売上はCURRENT・REV#1・日付コピー・対応表の4項目。同じトランザクションに商品条件・登録済み対応表の条件・要求結果を含める。最大5新規売上・20商品・要求1項目の41操作。要求結果は既存REQUEST#local-adminの名前空間を使い、要求ハッシュへHTTPメソッド・/imports/sales・CSV本文SHA-256・preview_hashを含める。対応表は訂正・取消でも保持し、初回の内容一致を比較する。取込一覧や入力CSVのS3保存は設けない。[仕様](CSV_IMPORTS.md)を参照。

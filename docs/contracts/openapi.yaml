@@ -2,11 +2,11 @@ openapi: 3.1.0
 info:
   title: Sales Manager API
   version: 0.1.0
-  description: Day 17までのhealth・商品・売上・集計・CSVの16操作を実装。CSVは上限付きの同期生成で201を返し、S3の非公開オブジェクトをAPI経由で取得する。BearerAuthはDay
+  description: Day 18までのhealth・商品・売上・集計・CSV出力・CSV取り込みの18操作を実装。取り込みは読取専用の事前検証と、最大20明細・5売上の原子的な一括登録。BearerAuthはDay
     19の最終設計で、業務APIは現在local/test専用。
 servers:
 - url: http://127.0.0.1:8000
-  description: Day 10のローカルAPI。health・商品4操作・売上6操作を実装。認証は未実装で、商品・売上APIはawsモードではSDK生成前に拒否する。
+  description: ローカルAPI。認証は未実装で、業務APIはawsモードではSDK生成前に拒否する。
 security:
 - BearerAuth: []
 paths:
@@ -1321,8 +1321,8 @@ paths:
     get:
       operationId: salesReport
       summary: 指定期間の日別・月別集計
-      description: Day 15実装。confirmedの最新版だけを対象に、対象明細の金額・数量と 売上IDを重複除外した件数を返す。期間の空バケットを0で補い、日付昇順。
-        group_by=monthも指定期間内だけを集計する。処理予算超過は503、 安全な整数上限超過は422。複数ページの同一時点性は保証しない。
+      description: Day 15実装。confirmedの最新版だけを対象に、対象明細の金額・数量と 売上IDを重複除外した件数を返す。期間の空バケットを0で補い、日付昇順。 group_by=monthも指定期間内だけを集計する。処理予算超過は503、
+        安全な整数上限超過は422。複数ページの同一時点性は保証しない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -1440,8 +1440,8 @@ paths:
     get:
       operationId: productReport
       summary: 商品ID別の数量・売上・売上件数
-      description: Day 15実装。confirmedの対象明細を商品ID昇順で返す。 同一商品が複数明細でも商品行のsale_countは売上ごとに1件。
-        全体sale_countは商品行の件数の単純合計ではない。対象商品0件ならrowsは空。 1要求の上限は1000 Query・50000売上・1000商品。途中結果は返さない。
+      description: Day 15実装。confirmedの対象明細を商品ID昇順で返す。 同一商品が複数明細でも商品行のsale_countは売上ごとに1件。 全体sale_countは商品行の件数の単純合計ではない。対象商品0件ならrowsは空。
+        1要求の上限は1000 Query・50000売上・1000商品。途中結果は返さない。
       parameters:
       - $ref: '#/components/parameters/Start'
       - $ref: '#/components/parameters/End'
@@ -1906,6 +1906,274 @@ paths:
           content: *id003
           headers: *id004
       description: 店舗・操作者に属する出力だけを返す。生成後の売上訂正でファイルを変更しない。期限到達で410。download_urlはAPI内の固定した相対パスで、S3署名付きURLではない。
+  /imports/sales/preview:
+    post:
+      operationId: previewSalesImport
+      summary: CSV全行の事前検証（保存しない）
+      description: UTF-8 64KiB・20明細・5売上まで。列順 external_sale_id,sale_date,product_code,unit_price_yen,quantity。URL条件指定不可。JSON転送上限400KiB。ヘッダーを1行目としたCSVレコード番号でエラーを最大50件返す。preview_hashは認証情報ではなく、登録時に再検証する。
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+      responses:
+        '400':
+          description: 不正なJSON・カーソル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Bearer
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: 権限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '404':
+          description: 対象なし
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: 業務または重複キーの競合
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '412':
+          description: If-Match不一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: 入力・期間・日付の検証エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '428':
+          description: If-Match必須
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: 処理予算超過・一時失敗。部分結果は返さない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '200':
+          description: 事前検証。CSVの業務エラーも200のvalid=falseで返す。書込なし。
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportPreview'
+        '413':
+          description: サイズ超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: JSON以外
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /imports/sales:
+    post:
+      operationId: commitSalesImport
+      summary: 検証したCSVを原子的に一括登録（新規分のみ）
+      description: UTF-8 64KiB・20明細・5売上まで。列順 external_sale_id,sale_date,product_code,unit_price_yen,quantity。URL条件指定不可。JSON転送上限400KiB。同じ取込元売上IDと同じ内容は追加せず、異なる内容は拒否。商品・重複情報変更は409
+        PREVIEW_CHANGED。同じ要求キーと本文は元の201を再送。
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportCommit'
+      responses:
+        '400':
+          description: 不正なJSON・カーソル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Bearer
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: 権限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '404':
+          description: 対象なし
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: 業務または重複キーの競合
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '412':
+          description: If-Match不一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: 入力・期間・日付の検証エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '428':
+          description: If-Match必須
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: 処理予算超過・一時失敗。部分結果は返さない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '201':
+          description: 一括登録・同じ要求は元の結果を再送
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            Idempotency-Replayed:
+              schema:
+                type: string
+                enum:
+                - 'true'
+                - 'false'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+        '413':
+          description: サイズ超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: JSON以外
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
 components:
   schemas:
     ProductCreate:
@@ -2564,6 +2832,263 @@ components:
           const: ok
       required:
       - status
+    ImportInput:
+      additionalProperties: false
+      properties:
+        csv_text:
+          maxLength: 65536
+          minLength: 1
+          title: Csv Text
+          type: string
+      required:
+      - csv_text
+      title: ImportInput
+      type: object
+    ImportCommit:
+      additionalProperties: false
+      properties:
+        csv_text:
+          maxLength: 65536
+          minLength: 1
+          title: Csv Text
+          type: string
+        preview_hash:
+          pattern: ^[0-9a-f]{64}$
+          title: Preview Hash
+          type: string
+      required:
+      - csv_text
+      - preview_hash
+      title: ImportCommit
+      type: object
+    ImportGroup:
+      additionalProperties: false
+      properties:
+        external_sale_id:
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          title: External Sale Id
+          type: string
+        sale_date:
+          title: Sale Date
+          type: string
+        row_count:
+          maximum: 20
+          minimum: 1
+          title: Row Count
+          type: integer
+        amount_yen:
+          maximum: 9999999999
+          minimum: 0
+          title: Amount Yen
+          type: integer
+        is_duplicate:
+          title: Is Duplicate
+          type: boolean
+      required:
+      - external_sale_id
+      - sale_date
+      - row_count
+      - amount_yen
+      - is_duplicate
+      title: ImportGroup
+      type: object
+    ImportIssue:
+      additionalProperties: false
+      properties:
+        row:
+          maximum: 22
+          minimum: 1
+          title: Row
+          type: integer
+        column:
+          enum:
+          - file
+          - external_sale_id
+          - sale_date
+          - product_code
+          - unit_price_yen
+          - quantity
+          title: Column
+          type: string
+        code:
+          title: Code
+          type: string
+        message:
+          title: Message
+          type: string
+      required:
+      - row
+      - column
+      - code
+      - message
+      title: ImportIssue
+      type: object
+    ImportPreview:
+      additionalProperties: false
+      properties:
+        valid:
+          title: Valid
+          type: boolean
+        source_sha256:
+          pattern: ^[0-9a-f]{64}$
+          title: Source Sha256
+          type: string
+        preview_hash:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Preview Hash
+        row_count:
+          maximum: 20
+          minimum: 0
+          title: Row Count
+          type: integer
+        sale_count:
+          maximum: 5
+          minimum: 0
+          title: Sale Count
+          type: integer
+        created_sale_count:
+          maximum: 5
+          minimum: 0
+          title: Created Sale Count
+          type: integer
+        duplicate_sale_count:
+          maximum: 5
+          minimum: 0
+          title: Duplicate Sale Count
+          type: integer
+        amount_yen:
+          maximum: 49999999995
+          minimum: 0
+          title: Amount Yen
+          type: integer
+        quantity:
+          maximum: 199980
+          minimum: 0
+          title: Quantity
+          type: integer
+        errors:
+          items:
+            $ref: '#/components/schemas/ImportIssue'
+          maxItems: 50
+          title: Errors
+          type: array
+        errors_truncated:
+          title: Errors Truncated
+          type: boolean
+        groups:
+          items:
+            $ref: '#/components/schemas/ImportGroup'
+          maxItems: 5
+          title: Groups
+          type: array
+      required:
+      - valid
+      - source_sha256
+      - preview_hash
+      - row_count
+      - sale_count
+      - created_sale_count
+      - duplicate_sale_count
+      - amount_yen
+      - quantity
+      - errors
+      - errors_truncated
+      - groups
+      title: ImportPreview
+      type: object
+    ImportItem:
+      additionalProperties: false
+      properties:
+        external_sale_id:
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          title: External Sale Id
+          type: string
+        sale_id:
+          title: Sale Id
+          type: string
+        status:
+          enum:
+          - created
+          - duplicate
+          title: Status
+          type: string
+        row_count:
+          maximum: 20
+          minimum: 1
+          title: Row Count
+          type: integer
+      required:
+      - external_sale_id
+      - sale_id
+      - status
+      - row_count
+      title: ImportItem
+      type: object
+    ImportResult:
+      additionalProperties: false
+      properties:
+        import_id:
+          title: Import Id
+          type: string
+        source_sha256:
+          pattern: ^[0-9a-f]{64}$
+          title: Source Sha256
+          type: string
+        imported_at:
+          title: Imported At
+          type: string
+        row_count:
+          maximum: 20
+          minimum: 1
+          title: Row Count
+          type: integer
+        sale_count:
+          maximum: 5
+          minimum: 1
+          title: Sale Count
+          type: integer
+        created_sale_count:
+          maximum: 5
+          minimum: 0
+          title: Created Sale Count
+          type: integer
+        duplicate_sale_count:
+          maximum: 5
+          minimum: 0
+          title: Duplicate Sale Count
+          type: integer
+        amount_yen:
+          maximum: 49999999995
+          minimum: 0
+          title: Amount Yen
+          type: integer
+        quantity:
+          maximum: 199980
+          minimum: 0
+          title: Quantity
+          type: integer
+        items:
+          items:
+            $ref: '#/components/schemas/ImportItem'
+          maxItems: 5
+          minItems: 1
+          title: Items
+          type: array
+      required:
+      - import_id
+      - source_sha256
+      - imported_at
+      - row_count
+      - sale_count
+      - created_sale_count
+      - duplicate_sale_count
+      - amount_yen
+      - quantity
+      - items
+      title: ImportResult
+      type: object
   parameters:
     IdempotencyKey:
       name: Idempotency-Key

@@ -22,3 +22,5 @@ Day 14の手順は[DAY14_COMMANDS.md](../../docs/DAY14_COMMANDS.md)、仕様は[
 Day 16は/dashboardで期間・日別/月別・商品を選び、主要指標・推移・商品別売上を確認する。[手順](../../docs/DAY16_COMMANDS.md)、[画面仕様](../../docs/DASHBOARD.md)、[検証](../../docs/DAY16_REVIEW.md)を参照。
 
 Day 17は/exportsとダッシュボードからCSVを生成・ダウンロードする。[手順](../../docs/DAY17_COMMANDS.md)、[CSV仕様](../../docs/CSV_EXPORTS.md)、[検証](../../docs/DAY17_REVIEW.md)を参照。同じ要求の再試行と、新しい時点の再出力を分ける。
+
+Day 18は/importsへ専用CSVの選択・検証・確認登録・結果表示を追加する。入力エラー、状態変更、通信失敗の再試行を区別する。[手順](../../docs/DAY18_COMMANDS.md)、[CSV取り込み仕様](../../docs/CSV_IMPORTS.md)、[結果](../../docs/DAY18_REVIEW.md)を参照。

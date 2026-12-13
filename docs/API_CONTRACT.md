@@ -6,7 +6,7 @@ Day 4の設計は2026-10-30に承認済み（対象21307cc）。正本はYAML形
 
 ## エンドポイント
 
-Day 17までにhealth・商品4操作・売上6操作・集計2操作・CSV3操作の全16操作を実装済み。[CSV仕様](CSV_EXPORTS.md)と[確認記録](DAY17_REVIEW.md)を参照する。認証はDay 19以降。
+Day 18までにhealth・商品4操作・売上6操作・集計2操作・CSV出力3操作・CSV取り込み2操作の全18操作を実装済み。[CSV仕様](CSV_EXPORTS.md)と[確認記録](DAY17_REVIEW.md)を参照する。認証はDay 19以降。
 
 | メソッド・パス | 用途・成功応答 |
 | --- | --- |
@@ -107,3 +107,7 @@ S3とDynamoDBは一つのトランザクションではなく、成否不明時�
 [画面基盤](WEB_FOUNDATION.md)は既存のGET /health・GET /products?is_active=true&limit=3を使う。API仕様YAML・Python実装の変更はない。TypeScriptの型と表示対象フィールドの実行時検証を組み合わせ、通信失敗を画面の状態として扱う。
 
 Day 15の集計では1,000 Query・50,000売上・商品別1,000種類を上限とする。空バケットを補い、商品別件数と全体件数を区別する。処理予算超過や同一IDの二重出現は503、整数上限超過は422で部分結果を返さない。詳細は[REPORTS.md](REPORTS.md)。
+
+## Day 18のCSV取り込み
+
+POST /imports/sales/previewは読取専用で200 valid=falseにも行/列エラーを返す。POST /imports/salesはcsv_text・preview_hashとUUIDのIdempotency-Keyで新規分を原子的に登録し201を返す。CSV・商品・重複情報を再検証し、状態の変化は409 PREVIEW_CHANGED。取込元IDの内容不一致はCSVエラー。同じ要求キーの結果は再送する。入出力は[OpenAPI YAML](contracts/openapi.yaml)、上限・状態・応答・ローカル制限は[取り込み仕様](CSV_IMPORTS.md)を参照。

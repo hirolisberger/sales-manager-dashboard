@@ -1102,3 +1102,39 @@ footer {
   padding-top: 16px;
   color: #8f342d;
 }
+
+.import-panel {
+  padding: 24px;
+}
+.import-form {
+  margin-top: 24px;
+  min-width: 0;
+}
+.import-form input[type="file"] {
+  max-width: 100%;
+}
+.import-preview,
+.import-result {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.import-form td {
+  overflow-wrap: anywhere;
+}
+.import-result li {
+  overflow-wrap: anywhere;
+  margin-block: 8px;
+}
+.import-amount {
+  font-weight: 700;
+}
+.import-form table {
+  min-width: 640px;
+}
+.import-form th {
+  white-space: nowrap;
+}
+.import-form td {
+  min-width: 80px;
+}

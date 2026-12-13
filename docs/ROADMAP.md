@@ -5,7 +5,7 @@
 - この表は計画であり、実施・承認・公開の実績ではない。個人用台帳はローカル専用の `docs/PROGRESS.md` で管理し、共有する状態はREADME・各Dayの確認記録・PRに残す。
 - 各記事のタイトル・概要案は [ARTICLE_PLAN.md](ARTICLE_PLAN.md) にまとめる。この表では開発テーマ・成果物・確認項目を管理する。
 - 業務要件は [REQUIREMENTS.md](REQUIREMENTS.md)、概要は [README.md](../README.md) を参照する。小規模店舗・管理者のみ・税込整数円・整数数量を基本とし、日別・月別の集計切り替えと過去の売上参照を対象とする。
-- Day 16は2026-12-06にレビュー承認を受け、[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)でmainへマージ済み（735311f）。[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を同マージへ作成・pushし、feature/day16を保持した。同mainからfeature/day17を作成。Day 17のCSV出力・S3保存・取得画面と記事は実装完了・レビュー待ち。Day 18とQiita操作は別途の指示を待つ。
+- Day 17は2026-12-06にレビュー承認を受け、[PR #16](https://github.com/hirolisberger/sales-manager-dashboard/pull/16)でmainへマージ済み（f9c8e7d）。[day17タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day17)を同マージへ作成・pushし、feature/day17を保持した。同mainからfeature/day18を作成。Day 18のCSV取り込み・行検証・重複対策・画面と記事は実装完了・レビュー待ち。Day 19とQiita操作は別途の指示を待つ。
 - 開発は毎日行う必要はなく、ユーザーの都合に合わせて進める。1回の作業は原則一つのDayを対象とし、実装・設定・設計などの成果物とMarkdown記事をセットで作成する。
 - 各Dayで検証を終えたらレビュー待ちにして停止する。対象Dayへの明示的な「レビューOK」とmainへのマージを経て、次のDayへ進む。
 - 次のDayへの着手には実装完了、必要な動作確認、記事Markdownの完成、レビュー承認が必要。Qiitaへの投稿・予約登録・公開完了は条件に含めない。修正指示はコードと記事の両方に反映する。
@@ -54,7 +54,7 @@ Day 9は [検索仕様](SALE_QUERIES.md)、[各コマンドの解説](DAY9_COMMA
 | 15 | 2026-12-15 | 日別・月別・商品別の売上を集計する | 集計API、期間と取消の扱い、日別・月別の切り替え、集計処理のテスト | 過去の指定日・月を含む架空の既知データに対して日付境界と集計金額が一致する |
 | 16 | 2026-12-16 | 売上ダッシュボードを作る | 主要指標、日別・月別推移、商品別表示、過去を含む期間選択 | 日別・月別の表示を切り替えられ、指標が集計APIと一致し、ゼロ件・読込中・エラーも扱える |
 | 17 | 2026-12-17 | CSVを出力してS3に保存する | CSV生成、保存・取得処理、MiniStackのS3連携、ダウンロードUI | 文字コード、項目、金額、アクセス範囲、数式としての誤解釈対策を確認できる |
-| 18 | 2026-12-18 | CSV取り込みとエラー表示を作る | 取込形式、行検証、重複対策、取込結果、画面 | 正常・不正・重複データと再実行時の登録結果を検証できる |
+| 18 | 2026-12-18 | CSV取り込みとエラー表示を作る | UTF-8の専用5列、行検証、20明細/5売上の原子的登録、外部ID重複対策、画面 | 全行検証・全新規分の一括保存・再送・別キーの重複防止を検証できる |
 | 19 | 2026-12-19 | 認証とアクセス制御を追加する | Cognito等の認証方式の確定、ログイン、APIの認証・権限検証 | 未認証・権限不足・期限切れを拒否する。ローカルで検証できない点を明記する |
 | 20 | 2026-12-20 | 一連の売上操作を自動テストする | 結合・E2Eテスト、テストデータ、起動手順、記事の再現性確認 | 商品作成から売上登録・集計・CSVまでを自動または記録付きで確認できる |
 | 21 | 2026-12-21 | CIでコードと記事の品質を確認する | lint・型チェック・テスト・ビルド・Markdown確認のCI設定 | ローカルで必要なチェックが通り、CIの実行結果または未実行理由を記録する |
@@ -94,4 +94,4 @@ Day 13の成果物は[売上登録画面仕様](SALE_UI.md)、[コマンド解�
 
 Day 14の成果物は[売上管理画面仕様](SALE_MANAGEMENT_UI.md)、[コマンド解説](DAY14_COMMANDS.md)、[確認記録](DAY14_REVIEW.md)、[記事](../qiita/day14-sales-management-ui.md)。検索・詳細・履歴・訂正・取消を扱う。Day 14はPR #13・day14タグで完了。
 
-Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)はレビュー待ち。Day 18へはまだ進めない。
+Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)は承認・マージ済み。Day 18の[CSV取り込み仕様](CSV_IMPORTS.md)、[コマンド解説](DAY18_COMMANDS.md)、[確認記録](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)はレビュー待ち。Day 19へはまだ進めない。

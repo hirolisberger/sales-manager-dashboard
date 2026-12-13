@@ -31,7 +31,7 @@ Next.js、Python、ローカルAWSエミュレーター、AWSを使用した売�
 - Day 9は2026-11-08にレビュー承認済み（対象d57e8e6）。PR #8でmainへマージし、main/day09はee5e45188d6a5b3439bbb9c8ac29dedc06bd466c、feature/day09は4c88c98を保持。確認記録はdocs/DAY9_REVIEW.md。
 - Day 10は2026-11-22にレビュー承認済み（対象64b0db7）。PR #9でmainへマージし、main/day10は6196a4eb6cea52c063939df9e27facac3e8d7d1b、feature/day10は4833e7fを保持。確認記録はdocs/DAY10_REVIEW.md。
 - Day 11は2026-11-30に記事レビュー完了と次回開始の指示を確認。PR #10でmainへマージ済み（205452d）。ローカルmainを同コミットへ同期し、注釈day11タグのpushも2026-12-02に確認済み。PRに含まれなかった検証ツール修正521cf7d・記録0116e57は、feature/day12へ保全して引き継いだ。day11タグは修正を含まない。詳細はdocs/DAY11_REVIEW.md。
-- Day 16は2026-12-06にレビュー承認を受け、[PR #15](https://github.com/hirolisberger/sales-manager-dashboard/pull/15)でmainへマージ済み（735311f）。[day16タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day16)を同マージへ作成・pushし、feature/day16を保持した。同mainからfeature/day17を作成。Day 17のCSV出力・S3保存・取得画面と記事は実装完了・レビュー待ち。Day 18とQiita操作は別途の指示を待つ。仕様docs/CSV_EXPORTS.md、手順docs/DAY17_COMMANDS.md、結果docs/DAY17_REVIEW.md。独立したdocs/publication-20261130は今回に含めない。
+- Day 17は2026-12-06にレビュー承認を受け、[PR #16](https://github.com/hirolisberger/sales-manager-dashboard/pull/16)でmainへマージ済み（f9c8e7d）。[day17タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day17)を同マージへ作成・pushし、feature/day17を保持した。同mainからfeature/day18を作成。Day 18のCSV取り込み・行検証・重複対策・画面と記事は実装完了・レビュー待ち。Day 19とQiita操作は別途の指示を待つ。仕様docs/CSV_IMPORTS.md、手順docs/DAY18_COMMANDS.md、結果docs/DAY18_REVIEW.md。独立したdocs/publication-20261130は今回に含めない。
 - 全25日分の計画は `docs/ROADMAP.md`、実際の状況は `docs/PROGRESS.md` を正とする。
 - 計画の記載や公開予定日の到来を、開発・承認・公開の完了として扱わない。
 

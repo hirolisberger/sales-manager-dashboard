@@ -138,11 +138,11 @@ class ContractChecks(unittest.TestCase):
             for method, op in path.items()
             if method in {"get", "post", "patch"}
         ]
-        self.assertEqual(len(operations), 16)
-        self.assertEqual(len({op["operationId"] for op in operations}), 16)
+        self.assertEqual(len(operations), 18)
+        self.assertEqual(len({op["operationId"] for op in operations}), 18)
         for path, methods in SPEC["paths"].items():
             for method, op in methods.items():
-                if method not in {"post", "patch"}:
+                if method not in {"post", "patch"} or path == "/imports/sales/preview":
                     continue
                 refs = {p.get("$ref") for p in op.get("parameters", [])}
                 self.assertIn("#/components/parameters/IdempotencyKey", refs, path)
