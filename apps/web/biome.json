@@ -7,7 +7,9 @@
       "next.config.ts",
       "package.json",
       "tsconfig.json",
-      "biome.json"
+      "biome.json",
+      "e2e/**",
+      "playwright.config.ts"
     ]
   },
   "formatter": {
@@ -17,13 +19,21 @@
   },
   "linter": {
     "enabled": true,
-    "rules": { "preset": "recommended" }
+    "rules": {
+      "preset": "recommended"
+    }
   },
   "javascript": {
-    "formatter": { "quoteStyle": "double" }
+    "formatter": {
+      "quoteStyle": "double"
+    }
   },
   "assist": {
     "enabled": true,
-    "actions": { "source": { "organizeImports": "on" } }
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   }
 }
