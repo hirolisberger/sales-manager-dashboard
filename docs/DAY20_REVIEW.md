@@ -70,3 +70,7 @@ Day 20はレビュー待ち。承認前にmainマージ・day20タグ・Day 21�
 公開Markdown89本・相対リンク501件・シェル304ブロック、YAML/JSON構文、git diff --checkが成功。APIソース/既存テスト・API仕様・infra/Compose・Day 0〜19の記事本文は不変。全WebソースのGit対象を確認。私用資料・envは台帳の意図した更新を除き開始時のハッシュと権限を保持した。
 
 最終試験のcleanupは、専用サーバー終了、プール削除、S3オブジェクト/バケット削除、テーブル削除、一時資格情報/ビルド/ブラウザー記録削除の5項目が成功。既存MiniStackと手動レビュー用データを維持する。今回のテストに残る失敗はない。
+
+## レビュー提出
+
+実装・記事・検証のレビュー対象は55960820c643d342c5fe014c0f3da67433d4319f。以後は対象ハッシュと提出の記録だけを別コミットにする。Gitアーカイブ286ファイルに新しいテスト・設定・記事・結果例を含み、私用資料やenv・生成した資格情報を含まないことを確認した。提出ブランチはfeature/day20。PRは従来どおりユーザーがブラウザーでmain向けに作成する。作成画面はhttps://github.com/hirolisberger/sales-manager-dashboard/compare/main...feature/day20?expand=1、タイトルと本文はローカルの.cache/day20-pr-title.txtと.cache/day20-pr-body.mdへ用意した。現時点でPRは未作成。レビュー承認前にmainマージ・day20タグ・次のDay・Qiita操作へ進まない。
