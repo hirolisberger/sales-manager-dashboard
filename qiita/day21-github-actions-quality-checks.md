@@ -154,6 +154,8 @@ docker compose --env-file /dev/null -f compose.yaml up -d --wait
 - GitHubでqualityが失敗したときは、e2eのskippedを成功と数えず、最初に失敗したstepを確認します。
 - ワークフローのpushが権限不足で拒否された場合や、Actions自体が承認待ちの場合は、テスト失敗と分けて記録します。認証用トークンをログや会話へ貼る必要はありません。
 
+今回は、最初のpushがPATのworkflow scope不足で拒否されました。ワークフローファイルをGitHubへ送るPATの権限と、CI内で使うGITHUB_TOKENのcontents:readは別の設定です。classic PATではworkflow scope、fine-grainedでは対象リポジトリのWorkflows書き込み権限を確認します。[GitHubのscope説明](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
+
 ## 今回の確認と次回
 
 ローカルではPython650件（別途10 subtests）、Node524件、API仕様6グループ、Ruff、Biome、型、actionlint、文書確認が成功しました。実HTTP8項目と画面E2E4シナリオも、独立した本番ビルドを使って成功しました。

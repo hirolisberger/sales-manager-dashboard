@@ -73,6 +73,17 @@ GitHubのe2eジョブはCI専用のCompose projectを作り、終了時にその
 
 GitHubへ送るときにworkflowへの書き込み権限不足で拒否された場合は、GitHubの認証側を確認する。トークンの値を会話やリポジトリへ貼らず、成功するまではCIを実行済みとして扱わない。GitHubのActions設定による無効化・承認待ちも結果と分けて記録する。
 
+### 今回のpushで確認したworkflow権限不足
+
+GitHubがPersonal Access Tokenのworkflow scope不足を理由に、.github/workflows/ci.yamlの送信を拒否した。CI内のGITHUB_TOKENをwriteへ変更する問題ではなく、手元のGitからファイルを送る認証の権限である。
+
+1. GitHubへリポジトリの所有アカウントでログインし、[Personal access tokens (classic)](https://github.com/settings/tokens)を開く。
+2. pushに使うトークンを開き、既存のリポジトリ権限を保持してworkflowへチェックを付け、Update tokenで保存する。トークンの再発行が必要な場合は、手元の認証保存先も新しい値へ更新する。
+3. fine-grained tokenを使う場合は、対象をsales-manager-dashboardに限定し、Repository permissionsのContentsとWorkflowsをRead and writeにする。
+4. 値は共有せず、設定完了を知らせてから同じfeature/day21のpushを再実行する。
+
+classicのworkflowは、Actionsワークフローファイルを追加・更新するためのscope。[GitHubのscope説明](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)、[PAT管理](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)を参照する。アカウントやGit作者名を変更する必要はない。
+
 ## 7. 文書のエラーが出た場合
 
 .cache/day21-documents.jsonのfileとcodeを確認する。MISSING_PUBLIC_LINK_TARGETなら相対パスとGit対象を、UNCLOSED_FENCEならコードブロックの閉じ忘れを、INVALID_SHELL_SYNTAXなら手順の引用符やif等を確認する。POSSIBLE_SECRETやNON_EXAMPLE_EMAILなら、公開対象から除き仮表記へ直す。診断には検出値を表示しない。

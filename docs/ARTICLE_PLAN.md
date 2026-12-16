@@ -28,7 +28,7 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。同mainからfeature/day21を作成。Day 21はGitHub Actions、文書確認、記事を実装しCI提出準備中。手順docs/DAY21_COMMANDS.md、構成docs/CI.md、結果docs/DAY21_REVIEW.md。Day 22とQiita操作は別の指示を待つ。
+Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。同mainからfeature/day21を作成。Day 21のGitHub Actions、文書確認、記事とローカル検証は完了。GitHubへの送信・CI実行はPATのworkflow権限更新待ち。手順docs/DAY21_COMMANDS.md、構成docs/CI.md、結果docs/DAY21_REVIEW.md。Day 22とQiita操作は別の指示を待つ。
 
 ## 本編25記事
 
