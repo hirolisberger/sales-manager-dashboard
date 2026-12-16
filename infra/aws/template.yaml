@@ -1,0 +1,339 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Sales manager sandbox. One stack per environment. No public endpoint by default.
+
+Parameters:
+  Phase:
+    Type: String
+    Default: foundation
+    AllowedValues: [foundation, private, public]
+  ApiDigest:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^sha256:[0-9a-f]{64}$'
+  WebDigest:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^sha256:[0-9a-f]{64}$'
+
+Rules:
+  RequireImages:
+    RuleCondition: {Fn::Not: [{Fn::Equals: [{Ref: Phase}, foundation]}]}
+    Assertions:
+      - Assert: {Fn::Not: [{Fn::Equals: [{Ref: ApiDigest}, ""]}]}
+        AssertDescription: An API image digest is required.
+      - Assert: {Fn::Not: [{Fn::Equals: [{Ref: WebDigest}, ""]}]}
+        AssertDescription: A Web image digest is required.
+
+Conditions:
+  RunApp: {Fn::Not: [{Fn::Equals: [{Ref: Phase}, foundation]}]}
+  PublishWeb: {Fn::Equals: [{Ref: Phase}, public]}
+
+Resources:
+  Sales:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: PK, AttributeType: S}
+        - {AttributeName: SK, AttributeType: S}
+      KeySchema:
+        - {AttributeName: PK, KeyType: HASH}
+        - {AttributeName: SK, KeyType: RANGE}
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+  Sessions:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: session_hash, AttributeType: S}
+      KeySchema:
+        - {AttributeName: session_hash, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+
+  Exports:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+  ExportsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: {Ref: Exports}
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - Fn::GetAtt: [Exports, Arn]
+              - Fn::Sub: "${Exports.Arn}/*"
+            Condition:
+              Bool: {"aws:SecureTransport": "false", "aws:PrincipalIsAWSService": "false"}
+
+  Users:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolTier: LITE
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{Name: admin_only, Priority: 1}]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 1
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: {Ref: Users}
+      GroupName: sales-demo-admins
+  LoginClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: {Ref: Users}
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 15
+      IdTokenValidity: 15
+      RefreshTokenValidity: 1
+      TokenValidityUnits: {AccessToken: minutes, IdToken: minutes, RefreshToken: days}
+  CursorKey:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  ApiImages:
+    Type: AWS::ECR::Repository
+    Properties:
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: false
+      RepositoryPolicyText:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+            Condition:
+              ArnEquals:
+                aws:SourceArn: {Fn::Sub: "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-api"}
+  WebImages:
+    Type: AWS::ECR::Repository
+    Properties:
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: false
+      RepositoryPolicyText:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+            Condition:
+              ArnEquals:
+                aws:SourceArn: {Fn::Sub: "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-web"}
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: RunApp
+    Properties:
+      LogGroupName: {Fn::Sub: "/aws/lambda/${AWS::StackName}-api"}
+      RetentionInDays: 7
+  WebLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: RunApp
+    Properties:
+      LogGroupName: {Fn::Sub: "/aws/lambda/${AWS::StackName}-web"}
+      RetentionInDays: 7
+  ApiRole:
+    Type: AWS::IAM::Role
+    Condition: RunApp
+    Properties:
+      Path: {Fn::Sub: "/${AWS::StackName}/"}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SalesApi
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadStore
+                Effect: Allow
+                Action: ["dynamodb:GetItem", "dynamodb:Query"]
+                Resource: {Fn::GetAtt: [Sales, Arn]}
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys: ["STORE#demo#*"]
+                  "Null": {"dynamodb:LeadingKeys": "false"}
+              - Sid: WriteStore
+                Effect: Allow
+                Action: ["dynamodb:PutItem", "dynamodb:DeleteItem", "dynamodb:ConditionCheckItem"]
+                Resource: {Fn::GetAtt: [Sales, Arn]}
+                Condition:
+                  StringEquals: {"dynamodb:EnclosingOperation": TransactWriteItems}
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys: ["STORE#demo#*"]
+                  "Null": {"dynamodb:LeadingKeys": "false"}
+              - Sid: ExportCsv
+                Effect: Allow
+                Action: ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+                Resource: {Fn::Sub: "${Exports.Arn}/exports/demo/*"}
+              - Sid: CursorSigning
+                Effect: Allow
+                Action: ["secretsmanager:GetSecretValue"]
+                Resource: {Ref: CursorKey}
+              - Sid: ApiLogging
+                Effect: Allow
+                Action: ["logs:CreateLogStream", "logs:PutLogEvents"]
+                Resource: {Fn::GetAtt: [ApiLogs, Arn]}
+  WebRole:
+    Type: AWS::IAM::Role
+    Condition: RunApp
+    Properties:
+      Path: {Fn::Sub: "/${AWS::StackName}/"}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SalesWeb
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: SessionAccess
+                Effect: Allow
+                Action: ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"]
+                Resource: {Fn::GetAtt: [Sessions, Arn]}
+              - Sid: InvokeApi
+                Effect: Allow
+                Action: ["lambda:InvokeFunction"]
+                Resource: {Fn::GetAtt: [ApiFunction, Arn]}
+              - Sid: WebLogging
+                Effect: Allow
+                Action: ["logs:CreateLogStream", "logs:PutLogEvents"]
+                Resource: {Fn::GetAtt: [WebLogs, Arn]}
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    Condition: RunApp
+    Properties:
+      FunctionName: {Fn::Sub: "${AWS::StackName}-api"}
+      PackageType: Image
+      Architectures: [x86_64]
+      Code:
+        ImageUri: {Fn::Sub: "${ApiImages.RepositoryUri}@${ApiDigest}"}
+      MemorySize: 1024
+      Timeout: 20
+      Role: {Fn::GetAtt: [ApiRole, Arn]}
+      Environment:
+        Variables:
+          APP_ENV: aws
+          STORE_ID: demo
+          DYNAMODB_TABLE: {Ref: Sales}
+          S3_EXPORT_BUCKET: {Ref: Exports}
+          COGNITO_POOL_ID: {Ref: Users}
+          COGNITO_CLIENT_ID: {Ref: LoginClient}
+          CURSOR_SECRET_ARN: {Ref: CursorKey}
+  WebFunction:
+    Type: AWS::Lambda::Function
+    Condition: RunApp
+    Properties:
+      FunctionName: {Fn::Sub: "${AWS::StackName}-web"}
+      PackageType: Image
+      Architectures: [x86_64]
+      Code:
+        ImageUri: {Fn::Sub: "${WebImages.RepositoryUri}@${WebDigest}"}
+      MemorySize: 1536
+      Timeout: 27
+      Role: {Fn::GetAtt: [WebRole, Arn]}
+      Environment:
+        Variables:
+          APP_ENV: aws
+          API_FUNCTION_ARN: {Fn::GetAtt: [ApiFunction, Arn]}
+          SESSION_TABLE: {Ref: Sessions}
+          PUBLIC_ORIGIN: {Fn::If: [PublishWeb, {Fn::GetAtt: [FrontDoor, ApiEndpoint]}, "https://disabled.invalid"]}
+          AWS_LWA_READINESS_CHECK_PATH: /login
+          AWS_LWA_PORT: "8080"
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  FrontDoor:
+    Type: AWS::ApiGatewayV2::Api
+    Condition: PublishWeb
+    Properties:
+      Name: {Ref: "AWS::StackName"}
+      ProtocolType: HTTP
+  WebIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Condition: PublishWeb
+    Properties:
+      ApiId: {Ref: FrontDoor}
+      IntegrationType: AWS_PROXY
+      IntegrationUri: {Fn::GetAtt: [WebFunction, Arn]}
+      PayloadFormatVersion: "2.0"
+      TimeoutInMillis: 29000
+  WebRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: PublishWeb
+    Properties:
+      ApiId: {Ref: FrontDoor}
+      RouteKey: "$default"
+      AuthorizationType: NONE
+      Target: {Fn::Sub: "integrations/${WebIntegration}"}
+  AllowWebInvoke:
+    Type: AWS::Lambda::Permission
+    Condition: PublishWeb
+    Properties:
+      FunctionName: {Ref: WebFunction}
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: {Ref: "AWS::AccountId"}
+      SourceArn: {Fn::Sub: "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${FrontDoor}/*"}
+  WebStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Condition: PublishWeb
+    DependsOn: [WebRoute, AllowWebInvoke]
+    Properties:
+      ApiId: {Ref: FrontDoor}
+      StageName: "$default"
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+Outputs:
+  ApiRepository:
+    Value: {Fn::GetAtt: [ApiImages, RepositoryUri]}
+  WebRepository:
+    Value: {Fn::GetAtt: [WebImages, RepositoryUri]}
+  UserPoolId:
+    Value: {Ref: Users}
+  WebOrigin:
+    Condition: PublishWeb
+    Value: {Fn::GetAtt: [FrontDoor, ApiEndpoint]}

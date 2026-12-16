@@ -39,7 +39,7 @@ uvはローカルの.tools/uv/bin/uv。コピーするコマンドは[手順書]
 
 実AWS、他OS/他ブラウザー、負荷、外部リンク・見出しアンカー・Mermaid表示は未検証。GitHubのbranch protectionなど必須チェック設定の変更は今回のワークフロー実装とは別の作業。新規cloneのGit対象だけでも動く文書チェックを用意したが、任意の認証情報や全Markdown仕様の検出を保証しない。
 
-Day 21は実装・記事ともにレビュー待ち。PRはブラウザーで作成予定。PRのChecksとmainへのマージ後の実行は未確認。承認前にmainマージ・day21タグ・Day 22へ進まない。AWS認証は[準備ガイド](AWS_PREPARATION.md)のとおりDay 22の実アカウント参照から必要で、今回は使用していない。
+2026-12-16にレビュー承認済み。提出コミットは `234caa711a02e3a80f0adca31a6bbae6bb0448d4`。[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)のマージ後、mainをfast-forwardで同期し、提出版とマージコミット `f77e4e28ef0b5558fb63f3741263ebf1c89c6b8e` のツリー一致を確認した。[PRのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49807645491)と[mainのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49807679412)は成功。マージコミットへ注釈付き[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を作成・pushし、feature/day21も保持した。
 
 ## 2026-12-16のGitHub実行
 

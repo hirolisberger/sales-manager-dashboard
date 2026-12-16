@@ -28,7 +28,11 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。Day 21はfeature/day21へpush済み。ローカル検証とGitHub Actionsの2ジョブが成功し、実装・記事ともにレビュー待ち。手順docs/DAY21_COMMANDS.md、構成docs/CI.md、結果docs/DAY21_REVIEW.md。Day 22とQiita操作は別の指示を待つ。
+Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。
+
+Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
+
+Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
 
 ## 本編25記事
 

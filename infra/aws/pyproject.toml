@@ -1,0 +1,9 @@
+[project]
+name = "sales-manager-aws-validation"
+version = "0.1.0"
+description = "Offline CloudFormation checks, isolated from the app and local emulator."
+requires-python = ">=3.14,<3.15"
+dependencies = ["cfn-lint==1.63.0"]
+
+[tool.uv]
+required-version = "==0.13.6"
