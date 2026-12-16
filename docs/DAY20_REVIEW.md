@@ -74,3 +74,7 @@ Day 20はレビュー待ち。承認前にmainマージ・day20タグ・Day 21�
 ## レビュー提出
 
 実装・記事・検証のレビュー対象は55960820c643d342c5fe014c0f3da67433d4319f。以後は対象ハッシュと提出の記録だけを別コミットにする。Gitアーカイブ286ファイルに新しいテスト・設定・記事・結果例を含み、私用資料やenv・生成した資格情報を含まないことを確認した。提出ブランチはfeature/day20。PRは従来どおりユーザーがブラウザーでmain向けに作成する。作成画面はhttps://github.com/hirolisberger/sales-manager-dashboard/compare/main...feature/day20?expand=1、タイトルと本文はローカルの.cache/day20-pr-title.txtと.cache/day20-pr-body.mdへ用意した。現時点でPRは未作成。レビュー承認前にmainマージ・day20タグ・次のDay・Qiita操作へ進まない。
+
+## 2026-12-16：レビュー承認・PRマージ・タグ
+
+ユーザーがDay 20のドキュメントレビューとPRマージ完了を明示し、Day 21開始を指示した。[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)は2026-12-16T20:54:19+09:00にマージ済み。マージe9777d03db7b3913bf2143787ed35a1d73e372fcは提出5d2b2567b72f98857192b3b44e2d2714f092a158とツリーが一致する。承認対象は55960820c643d342c5fe014c0f3da67433d4319f。ローカルmainをff-only同期し、同マージに注釈付き[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を作成・pushした。feature/day20を保持。ここでは完了記録だけを補完し、実装と記事本文は変更しない。Qiita操作は未実施。

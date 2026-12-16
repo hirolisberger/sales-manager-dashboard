@@ -2,9 +2,9 @@
 
 小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
 
-Day 0〜19はレビュー承認・mainへのマージ済みです。Day 19は[PR #18](https://github.com/hirolisberger/sales-manager-dashboard/pull/18)でマージし、基点は5ab9ecfです。[day19タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day19)を同マージへ作成・push済みです。各featureブランチは保持します。
+Day 0〜20はレビュー承認・mainへのマージ済みです。Day 20は[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でマージし、[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)はe9777d0を参照します。各featureブランチは保持します。
 
-**Day 20の結合・画面E2Eテストと記事は実装完了、レビュー待ちです。** [コマンドと確認方法](docs/DAY20_COMMANDS.md)、[テスト項目](docs/TESTING.md)、[検証・レビュー記録](docs/DAY20_REVIEW.md)、[記事](qiita/day20-integration-and-e2e-tests.md)を参照してください。PlaywrightでPC幅・390px幅の実フォームを操作し、商品登録から売上の訂正・取消、集計、CSVまで確認します。自動試験はターミナルCで実行し、MiniStackが必要です。専用API/Next.jsは試験側で起動します。[AWS準備の時期と手順](docs/AWS_PREPARATION.md)も記録しました。Day 21とQiita操作は別の指示を待ちます。
+**Day 21のGitHub Actions・文書確認と記事は実装し、CIへの提出を準備中です。** [CIの構成](docs/CI.md)、[手元のコマンド](docs/DAY21_COMMANDS.md)、[確認記録](docs/DAY21_REVIEW.md)、[記事](qiita/day21-github-actions-quality-checks.md)を参照してください。lint・型・単体テスト・API仕様・本番ビルド・文書の確認後、MiniStackとChromeで実HTTP/E2Eを実行します。AWS認証情報は不要です。Day 22とQiita操作は別の指示を待ちます。
 
 ## 目指す機能
 

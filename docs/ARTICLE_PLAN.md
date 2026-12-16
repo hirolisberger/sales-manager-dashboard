@@ -28,7 +28,7 @@ Day 1までの準備記録は [DAY0_SETUP.md](DAY0_SETUP.md)、公開用のDay 0
 - 公開予定日：未定。記事の作成・レビューと実際の投稿は分けて管理する。
 
 
-Day 19は2026-12-13にレビュー承認を受け、[PR #18](https://github.com/hirolisberger/sales-manager-dashboard/pull/18)でmainへマージ済み（5ab9ecf）。[day19タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day19)を同マージへ作成・pushし、feature/day19を保持した。同mainからfeature/day20を作成。Day 20のHTTP結合・Playwright E2Eテストと記事は実装完了・レビュー待ち。手順docs/DAY20_COMMANDS.md、項目docs/TESTING.md、結果docs/DAY20_REVIEW.md。AWS準備はdocs/AWS_PREPARATION.mdを参照。Day 21とQiita操作は別の指示を待つ。
+Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。同mainからfeature/day21を作成。Day 21はGitHub Actions、文書確認、記事を実装しCI提出準備中。手順docs/DAY21_COMMANDS.md、構成docs/CI.md、結果docs/DAY21_REVIEW.md。Day 22とQiita操作は別の指示を待つ。
 
 ## 本編25記事
 
