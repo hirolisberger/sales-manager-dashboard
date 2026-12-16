@@ -4,7 +4,7 @@
 
 Day 0〜20はレビュー承認・mainへのマージ済みです。Day 20は[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でマージし、[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)はe9777d0を参照します。各featureブランチは保持します。
 
-**Day 21の実装・記事・ローカル検証は完了し、GitHubへの送信・CI実行はPATのworkflow権限更新待ちです。** [CIの構成](docs/CI.md)、[手元のコマンド](docs/DAY21_COMMANDS.md)、[確認記録](docs/DAY21_REVIEW.md)、[記事](qiita/day21-github-actions-quality-checks.md)を参照してください。lint・型・単体テスト・API仕様・本番ビルド・文書の確認後、MiniStackとChromeで実HTTP/E2Eを実行します。AWS認証情報は不要です。Day 22とQiita操作は別の指示を待ちます。
+**Day 21はレビュー待ちです。** `feature/day21` をpushし、ローカル検証と[GitHub Actionsの2ジョブ](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49804640238)が成功しました。 [CIの構成](docs/CI.md)、[手元のコマンド](docs/DAY21_COMMANDS.md)、[確認記録](docs/DAY21_REVIEW.md)、[記事](qiita/day21-github-actions-quality-checks.md)を参照してください。lint・型・単体テスト・API仕様・本番ビルド・文書の確認後、MiniStackとChromeで実HTTP/E2Eを実行します。AWS認証情報は不要です。Day 22とQiita操作は別の指示を待ちます。
 
 ## 目指す機能
 

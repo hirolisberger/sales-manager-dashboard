@@ -18,14 +18,14 @@ macOS arm64、Node.js 24.22.2/npm 11.19.1、Python 3.14.9/uv 0.13.6、MiniStack 
 
 | 対象 | 結果 |
 | --- | --- |
-| Python | `uv run --project apps/api --locked pytest apps/api/tests scripts -q`。650件成功、10 subtests成功。文書20件と既存のローカル境界4件も対象 |
+| Python | `uv run --project apps/api --locked pytest apps/api/tests scripts -q`。652件成功、10 subtests成功。文書20件、ローカル境界4件、ブラウザー用一時ディレクトリの2件を含む |
 | Node | 524件成功 |
 | 静的確認 | Ruff、Biome89ファイル、TypeScript成功 |
 | API仕様 | contractsグループを明示し、OpenAPI20操作を含む6グループ成功 |
 | workflow | actionlint 1.7.12でキー/式/Actions入力など成功。runのbash -nも成功 |
 | 実HTTP/E2E | Day 20の試験を再実行し、HTTP8項目とChrome4シナリオ、隔離した本番build/startと後片付け成功 |
 
-uvはローカルの.tools/uv/bin/uv。コピーするコマンドは[手順書](DAY21_COMMANDS.md)を使用する。MiniStackイメージの固定digestにlinux/amd64・linux/arm64があることも公開manifestで確認した。ローカル成功だけでGitHubのLinux実行を成功とは扱わず、GitHubの実行結果は提出後に末尾へ記録する。
+uvはローカルの.tools/uv/bin/uv。コピーするコマンドは[手順書](DAY21_COMMANDS.md)を使用する。MiniStackイメージの固定digestにlinux/amd64・linux/arm64があることも公開manifestで確認した。GitHubのLinux実行の結果は下記に分けて記録した。
 
 ## レビューで確認すること
 
@@ -39,18 +39,32 @@ uvはローカルの.tools/uv/bin/uv。コピーするコマンドは[手順書]
 
 実AWS、他OS/他ブラウザー、負荷、外部リンク・見出しアンカー・Mermaid表示は未検証。GitHubのbranch protectionなど必須チェック設定の変更は今回のワークフロー実装とは別の作業。新規cloneのGit対象だけでも動く文書チェックを用意したが、任意の認証情報や全Markdown仕様の検出を保証しない。
 
-Day 21の実装・記事がそろい検証を終えたらレビュー待ちにする。承認前にmainマージ・day21タグ・Day 22へ進まない。AWS認証は[準備ガイド](AWS_PREPARATION.md)のとおりDay 22の実アカウント参照から必要で、今回は使用していない。
+Day 21は実装・記事ともにレビュー待ち。PRはブラウザーで作成予定。PRのChecksとmainへのマージ後の実行は未確認。承認前にmainマージ・day21タグ・Day 22へ進まない。AWS認証は[準備ガイド](AWS_PREPARATION.md)のとおりDay 22の実アカウント参照から必要で、今回は使用していない。
 
-## 2026-12-16：GitHub送信・CI実行は認証権限更新待ち
+## 2026-12-16のGitHub実行
 
-実装・記事の初回対象e299f79d851081363279e86e4279ba9a551b3c71をfeature/day21から送信したが、GitHubがPATのworkflow scope不足を理由に拒否した。ワークフローファイルをGitHubへ登録できず、feature/day21のリモートブランチ・PR・Actions実行はまだ作成されていない。公開APIでも同ブランチの実行0件を確認した。ローカルのチェックは成功済みで、GitHubのLinux CIは未実施として区別する。
+1. 最初のpush（`e299f79`）はPATのworkflow権限不足で拒否された。権限の更新後に同じブランチをpushできた。トークンはリポジトリやActionsのSecretsへ登録していない。
+2. [初回のCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49803501382)（`e508b7f`）ではqualityが成功した。e2eはMiniStack起動後、実HTTP検証と本番ビルドを通過し、画面試験で `Browser verification failed` が発生した。結果の保存と専用Composeの削除は成功した。
 
-ユーザーへPAT権限更新を依頼し、手順書へ具体的な設定を追記した。トークン値やKeychainの内容は読み出していない。権限更新の連絡後、同じブランチをpushしてGitHubの結果を確認する。ファイルを取り除いた送信やmainへの直接書き込みへ切り替えない。
+### Linuxの画面試験の修正
+
+初回のログにある作業パスに基づいて計算すると、従来の `TMPDIR` は103バイトになる。ここに `/SingletonSocket` を足すだけでも119バイトとなり、LinuxのUnixドメインソケットのパス名欄（108バイト）を超える。ブラウザーの詳細ログは公開していないため、初回の直接原因までは断定できない。
+
+[検証スクリプト](../scripts/verify_day20_e2e.py)でLinuxのPlaywright子プロセスだけに短い一時ディレクトリを渡すよう変更した。認証情報の保存先、テストの期待値・件数、タイムアウト、macOSの設定は維持した。[回帰テスト](../scripts/test_day20_e2e.py)で、長い元パスからの隔離、所有者のみアクセス可、失敗時の削除とmacOSの既存設定を確認。修正後にローカルのRuff・Python全件とHTTP8項目・画面4シナリオ・後片付け5項目を再確認した。
+
+### 修正後のGitHub Actions
+
+[修正後のCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49804640238)は `feature/day21` の `00984ff4fe37441660106f4f14c9dbcb553cff20` へのpushで自動起動し、2ジョブとも成功した。
+
+| ジョブ | 結果 |
+| --- | --- |
+| Lint, tests, build and documents | 成功。依存の導入、Python、API仕様、Webと本番ビルド、公開文書、ワークフロー構文を確認 |
+| MiniStack and Chrome E2E | 成功。MiniStack起動、実HTTP・画面テスト、結果保存、専用Composeの後片付けを確認 |
+
+GitHubの公開APIで、対象コミットと全ステップの成功、結果のartifactが1件あることを確認した。保存対象は設定上 `result.json` だけで、GitHub上のZIPの中身は取得していない。以降の文書更新はテスト内容を変えない。
 
 ## 公開対象・再現性の確認
 
 公開候補294ファイルをGitleaks 8.30.1の標準ルール、除外コメント無効・redact=100で検査し、検出0件。レビュー用パスワードの実値照合、個人パス/メール・代表的な秘密情報パターン、私用ファイルのGit除外も確認。私用資料/envは台帳の意図した更新を除いて開始時のハッシュと権限を保持した。検査は今回の公開候補を対象とし、全履歴や全種類の秘密情報の安全性を保証しない。
 
-個人env・運用台帳・node_modulesがないGitアーカイブから一時Git作業ツリーを作り、文書チェッカーが成功することを確認して削除した。公開Markdown93本・相対520リンク・シェル314ブロックとworkflowのrun10ブロック・データ11ファイルの確認が成功。GitHub用の構文チェックと、実際のLinux runnerでの実行は別であり、後者は認証権限更新待ちとして残す。
-
-現在のローカルレビュー対象は9619eb3b89f91699a61d4563c1b6b09ae1389a4f。初回対象e299f79以後の変更は認証手順、今回の拒否と検証結果、現在地の記録と記事の補足だけ。以後は対象ハッシュの記録のみを別コミットにする。GitHub送信は権限更新を待ち、未送信のまま成功と報告しない。
+個人env・運用台帳・node_modulesがないGitアーカイブから一時Git作業ツリーを作り、文書チェッカーが成功することを確認して削除した。公開Markdown93本・相対522リンク・シェル314ブロックとworkflowのrun10ブロック・データ11ファイルの確認が成功。

@@ -164,6 +164,8 @@ Linuxでの動作を調べると、リポジトリの深い場所に置いた一
 
 ローカルではPython652件（別途10 subtests）、Node524件、API仕様6グループ、Ruff、Biome、型、actionlint、文書確認が成功しました。実HTTP8項目と画面E2E4シナリオも、独立した本番ビルドを使って成功しました。
 
-GitHubでの実行結果は、対象コミット・実行URL・各ジョブの結果とともに`docs/DAY21_REVIEW.md`へ記録します。ローカル成功とLinux runner上のCI成功は分けて確認します。PRではChecksからマージ結果の試験も確認します。
+一時ディレクトリの変更後、[GitHub Actionsの再実行](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49804640238)でも、Ubuntu 24.04上で2つのジョブが成功しました。初回のChrome内部のエラーまでは確認できていないため、パスの長さが原因だったとは断定できません。
+
+GitHubの「Actions」で対象コミットを開き、「Lint, tests, build and documents」と「MiniStack and Chrome E2E」の両方に緑のチェックが付いていることを確認します。PR作成後は「Checks」で、mainに取り込んだ場合のテスト結果も確認します。
 
 CIが成功しても、ユーザーのレビュー承認やQiita公開を自動で行うことはありません。次のDay 22ではAWSインフラをIaCで定義します。Day 21のレビュー承認・PRマージと開始指示を受けてから着手し、実アカウントを使う検証には準備したAWS認証情報を使用する予定です。
