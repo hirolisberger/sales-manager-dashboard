@@ -2,6 +2,7 @@
 
 import signal
 import subprocess
+from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 import pytest
@@ -184,3 +185,27 @@ def test_command_timeout_also_stops_only_its_own_process_group():
         call(12345, signal.SIGTERM),
         call(12345, signal.SIGKILL),
     ]
+
+
+def test_linux_browser_tmp_is_short_private_and_removed_on_failure(monkeypatch):
+    monkeypatch.setattr(runner.sys, "platform", "linux")
+    long_tmp = "/workspace/" + "nested/" * 20
+    env = {"TMPDIR": long_tmp, "DAY20_WEB_URL": "http://127.0.0.1:3000"}
+    with pytest.raises(RuntimeError, match="browser failed"):
+        with runner.browser_environment(env) as child:
+            directory = Path(child["TMPDIR"])
+            socket = directory / ".com.google.Chrome.XXXXXX" / "SingletonSocket"
+            assert len(bytes(socket)) < 108
+            assert directory.stat().st_mode & 0o777 == 0o700
+            assert child["DAY20_WEB_URL"] == env["DAY20_WEB_URL"]
+            assert env["TMPDIR"] == long_tmp
+            (directory / "marker").touch()
+            raise RuntimeError("browser failed")
+    assert not directory.exists()
+
+
+def test_macos_keeps_existing_isolated_tmpdir(monkeypatch):
+    monkeypatch.setattr(runner.sys, "platform", "darwin")
+    env = {"TMPDIR": "isolated/runtime-tmp"}
+    with runner.browser_environment(env) as child:
+        assert child == env
