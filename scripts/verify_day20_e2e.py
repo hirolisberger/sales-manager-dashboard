@@ -103,6 +103,17 @@ def child_environment(base, settings, pool):
 
 
 @contextmanager
+def browser_environment(env):
+    # Chrome puts its singleton socket under TMPDIR. A Linux checkout path
+    # plus the socket name can exceed the Unix socket path limit.
+    if sys.platform != "linux":
+        yield env
+        return
+    with tempfile.TemporaryDirectory(prefix="pw-", dir="/tmp") as short_tmp:
+        yield {**env, "TMPDIR": short_tmp}
+
+
+@contextmanager
 def resources(cleanup):
     name = "sales-manager-test-day20-" + uuid4().hex[:12]
     settings = Settings(
@@ -277,13 +288,14 @@ def verify(*, api_only=False):
                                 str(ROOT / "apps/web/node_modules/playwright/cli.js"),
                                 "test",
                             ]
-                            run = run_child(
-                                command,
-                                cwd=workspace,
-                                env=env,
-                                stdout=subprocess.PIPE,
-                                timeout=360,
-                            )
+                            with browser_environment(env) as browser_env:
+                                run = run_child(
+                                    command,
+                                    cwd=workspace,
+                                    env=browser_env,
+                                    stdout=subprocess.PIPE,
+                                    timeout=360,
+                                )
                             (out / "browser.log").write_text(
                                 safe_output(run.stdout, pool["credentials"].values())
                             )

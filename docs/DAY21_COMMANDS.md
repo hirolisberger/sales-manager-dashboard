@@ -67,22 +67,22 @@ GitHubのe2eジョブはCI専用のCompose projectを作り、終了時にその
 
 ## 6. GitHub ActionsとPRを確認
 
-[リポジトリのActions](https://github.com/hirolisberger/sales-manager-dashboard/actions)から、feature/day21の最新コミットを対象にしたCIを開く。qualityとe2eの両方が成功していることを確認する。PR作成後はChecksでマージ結果の実行も確認する。
+このリポジトリには `.github/workflows/ci.yaml` がある。GitHubの「New workflow」でテンプレートを選んだり、新しいファイルを作成したりする必要はない。手元のターミナルを閉じても、push後に始まったテストはGitHub側で続く。
 
-ワークフローの追加だけで、CI成功をレビュー承認へ置き換えることはしない。PR作成・レビュー・mainマージ・day21タグは従来の順序で行い、Day 22は次回開始の指示を受けてから進める。
+1. [Actionsの実行一覧](https://github.com/hirolisberger/sales-manager-dashboard/actions)を開き、ブランチが `feature/day21`、イベントが `push` の実行を選ぶ。ローカルの `git rev-parse --short HEAD` と表示中のコミットが一致することを確認する。
+2. 「Lint, tests, build and documents」（quality）と「MiniStack and Chrome E2E」（e2e）の両方に緑のチェックが付けば成功。失敗時は赤いジョブを開き、最初に失敗した手順を見る。qualityが失敗してe2eがスキップされた場合は、E2Eの結果は未確認となる。
+3. PR作成後はPRの「Checks」で、mainとのマージ結果に対する実行も確認する。push時の実行とは別に記録される。
 
-GitHubへ送るときにworkflowへの書き込み権限不足で拒否された場合は、GitHubの認証側を確認する。トークンの値を会話やリポジトリへ貼らず、成功するまではCIを実行済みとして扱わない。GitHubのActions設定による無効化・承認待ちも結果と分けて記録する。
+CI成功後もレビュー承認を待つ。承認後にPRをmainへマージし、day21タグを作成・pushする。Day 22は次回開始の指示を受けてから進める。
 
-### 今回のpushで確認したworkflow権限不足
+### ワークフローファイルのpushが拒否された場合だけ
 
-GitHubがPersonal Access Tokenのworkflow scope不足を理由に、.github/workflows/ci.yamlの送信を拒否した。CI内のGITHUB_TOKENをwriteへ変更する問題ではなく、手元のGitからファイルを送る認証の権限である。
+今回は初回のpushで `workflow` 権限が不足していた。手元のGitが使うPersonal Access Token（PAT）の設定を確認する。CIで使う `GITHUB_TOKEN` は `contents: read` のままにする。
 
-1. GitHubへリポジトリの所有アカウントでログインし、[Personal access tokens (classic)](https://github.com/settings/tokens)を開く。
-2. pushに使うトークンを開き、既存のリポジトリ権限を保持してworkflowへチェックを付け、Update tokenで保存する。トークンの再発行が必要な場合は、手元の認証保存先も新しい値へ更新する。
-3. fine-grained tokenを使う場合は、対象をsales-manager-dashboardに限定し、Repository permissionsのContentsとWorkflowsをRead and writeにする。
-4. 値は共有せず、設定完了を知らせてから同じfeature/day21のpushを再実行する。
+- [Fine-grained tokens](https://github.com/settings/personal-access-tokens)を使っている場合は、対象リポジトリを `sales-manager-dashboard` に限定し、Permissionsの `Contents` と `Workflows` を `Read and write` にする。
+- [Tokens (classic)](https://github.com/settings/tokens)を使っている場合は、使用中のトークンの既存の権限を保持し、`workflow` にチェックを付けて「Update token」で保存する。
 
-classicのworkflowは、Actionsワークフローファイルを追加・更新するためのscope。[GitHubのscope説明](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)、[PAT管理](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)を参照する。アカウントやGit作者名を変更する必要はない。
+使っている種類の設定だけを更新し、同じブランチのpushを再試行する。再発行した場合は手元の認証保存先も更新する。トークンの値を会話・リポジトリ・ログに貼らない。[GitHubのscope説明](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)、[PAT管理](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)を参照する。
 
 ## 7. 文書のエラーが出た場合
 

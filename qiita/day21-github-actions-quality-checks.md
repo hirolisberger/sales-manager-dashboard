@@ -24,7 +24,7 @@ Day 20では、商品登録から売上の訂正・取消、集計、CSVまで�
 
 ## 1. qualityとe2eを分ける
 
-ワークフローは`.github/workflows/ci.yaml`へ置きました。[GitHub Actionsのワークフロー構文](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+ワークフローは`.github/workflows/ci.yaml`へ置きました。このファイルを用意したので、GitHubの「New workflow」でテンプレートを選ぶ作業は不要です。[GitHub Actionsのワークフロー構文](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
 
 ```text
 push / pull_request / 手動実行
@@ -156,9 +156,13 @@ docker compose --env-file /dev/null -f compose.yaml up -d --wait
 
 今回は、最初のpushがPATのworkflow scope不足で拒否されました。ワークフローファイルをGitHubへ送るPATの権限と、CI内で使うGITHUB_TOKENのcontents:readは別の設定です。classic PATではworkflow scope、fine-grainedでは対象リポジトリのWorkflows書き込み権限を確認します。[GitHubのscope説明](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
 
+権限を更新して再度pushすると、GitHub Actionsが自動で起動しました。[初回の実行](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/49803501382)では、qualityとMiniStackの起動が成功しました。続く実接続試験では、APIの確認と本番ビルドの後、画面テストで `Browser verification failed` が出ました。
+
+Linuxでの動作を調べると、リポジトリの深い場所に置いた一時ディレクトリをChromeにも渡していました。[Chromiumの実装](https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/process_singleton_posix.cc)では、一時ディレクトリに通信用のソケットを作ります。[Linuxのソケットのパス名欄](https://man7.org/linux/man-pages/man7/unix.7.html)は108バイトです。パスが長くなりすぎる可能性があるため、LinuxでPlaywrightを起動するときだけ、短い専用ディレクトリを `TMPDIR` に指定しました。失敗時も削除されることと、macOSの設定が変わらないことをテストに追加しました。
+
 ## 今回の確認と次回
 
-ローカルではPython650件（別途10 subtests）、Node524件、API仕様6グループ、Ruff、Biome、型、actionlint、文書確認が成功しました。実HTTP8項目と画面E2E4シナリオも、独立した本番ビルドを使って成功しました。
+ローカルではPython652件（別途10 subtests）、Node524件、API仕様6グループ、Ruff、Biome、型、actionlint、文書確認が成功しました。実HTTP8項目と画面E2E4シナリオも、独立した本番ビルドを使って成功しました。
 
 GitHubでの実行結果は、対象コミット・実行URL・各ジョブの結果とともに`docs/DAY21_REVIEW.md`へ記録します。ローカル成功とLinux runner上のCI成功は分けて確認します。PRではChecksからマージ結果の試験も確認します。
 

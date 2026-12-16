@@ -25,6 +25,8 @@ Pythonは`uv sync --locked`、Webは`npm ci`で導入する。API仕様のPyYAML
 
 E2EはDay 20の[scripts/verify_day20_e2e.py](../scripts/verify_day20_e2e.py)を再利用する。APIとNext.jsは専用ポート、Webは独立した本番ビルドを使う。Google ChromeはGitHubのUbuntu 24.04 runnerに含まれるものを使用し、バージョンをログへ出す。ブラウザーの版はrunnerの更新に伴って変わる。MiniStackの既存digestはlinux/amd64・linux/arm64を持つイメージindexであることを確認した。
 
+Linuxでは、Chromeが作るUnixドメインソケットのパスを短く保つため、Playwrightを起動するときだけ `TMPDIR` に `/tmp/pw-…` を指定する。実行ごとに所有者専用の一時ディレクトリを作り、試験が失敗しても終了時に削除する。認証用JSON・ビルド・試験結果の保存先は従来どおり。macOSでは従来の隔離ディレクトリを使う。
+
 Composeのproject名は`ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}`。終了時はalways条件でそのprojectのコンテナ・ボリュームだけを削除する。**このCI専用のdown --volumesを、手元の通常Composeへ置き換えて実行しない。** ローカルの既存データを消す手順ではない。
 
 ## Actionsと構文検証ツール
