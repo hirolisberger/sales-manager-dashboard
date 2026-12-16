@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "real_ministack": true,
+  "real_aws": false,
+  "cleanup": [
+    "temporary_api_and_next_servers_stopped",
+    "temporary_cognito_pool_deleted",
+    "temporary_s3_objects_and_bucket_deleted",
+    "temporary_dynamodb_table_deleted",
+    "private_credentials_build_and_browser_artifacts_deleted"
+  ],
+  "browser": {
+    "status": "passed",
+    "test_count": 4,
+    "tests": [
+      {
+        "title": " / desktop / sales-workflow.spec.ts / product_sale_search_correct_cancel_report_download_and_import_through_forms",
+        "status": "passed"
+      },
+      {
+        "title": " / desktop / sales-workflow.spec.ts / invalid_amount_inputs_never_post_and_missing_cookie_hides_navigation",
+        "status": "passed"
+      },
+      {
+        "title": " / mobile / sales-workflow.spec.ts / product_sale_search_correct_cancel_report_download_and_import_through_forms",
+        "status": "passed"
+      },
+      {
+        "title": " / mobile / sales-workflow.spec.ts / invalid_amount_inputs_never_post_and_missing_cookie_hides_navigation",
+        "status": "passed"
+      }
+    ],
+    "viewport_widths": [
+      1365,
+      390
+    ],
+    "runtime": "isolated production Next.js",
+    "synthetic_api": false,
+    "browser": "headless Google Chrome",
+    "traces_saved": false
+  },
+  "api_check_count": 8,
+  "api_checks": [
+    "real_cognito_login_and_two_products_created_via_http",
+    "2640_yen_registration_replay_and_changed_body_conflict",
+    "correction_2090_cancellation_1430_and_stale_write_rejected",
+    "master_change_preserves_snapshot_and_invalid_mixed_sale_saves_nothing",
+    "pagination_without_duplicates_product_month_totals_and_audit_actor",
+    "accounting_month_move_and_both_outside_period_boundaries",
+    "s3_download_bom_sha256_size_three_rows_and_dashboard_equal_1430",
+    "csv_import_preview_commit_and_new_key_duplicate_adds_zero"
+  ],
+  "browser_skipped": false
+}
