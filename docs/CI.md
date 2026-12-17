@@ -2,6 +2,8 @@
 
 2026-12-16確認。設定は[ci.yaml](../.github/workflows/ci.yaml)、手元の手順は[DAY21_COMMANDS.md](DAY21_COMMANDS.md)、結果は[DAY21_REVIEW.md](DAY21_REVIEW.md)。AWS認証情報とQiitaのトークンは使わない。
 
+Day 22から[インフラの検査](DAY22_COMMANDS.md)も実行する。qualityでは `infra/aws` だけにcfn-lintを導入し、東京向けの構文と各段階の差分を調べる。e2eでは既存のAPI用の依存を使い、ジョブ専用MiniStackのCloudFormation APIでパラメーターとIAMに関する応答を確認する。スタックの作成は行わない。
+
 ## 実行のタイミング
 
 - main、feature/**、docs/**へのpush。
@@ -16,8 +18,8 @@
 
 | ジョブ | 内容 | 実行環境・制限 |
 | --- | --- | --- |
-| quality | Ruff、Pythonテスト、API仕様、Biome、型、Nodeテスト、本番ビルド、文書、actionlint | ubuntu-24.04・20分上限 |
-| e2e | MiniStack起動、Day 20のHTTP8項目とChrome E2E4シナリオ、結果保存、専用Composeの削除 | quality成功後・ubuntu-24.04・15分上限 |
+| quality | Ruff、Pythonテスト、API仕様、CloudFormationと段階別の差分、Biome、型、Nodeテスト、本番ビルド、文書、actionlint | ubuntu-24.04・20分上限 |
+| e2e | MiniStack起動、ValidateTemplate、Day 20のHTTP8項目とChrome E2E4シナリオ、結果保存、専用Composeの削除 | quality成功後・ubuntu-24.04・15分上限 |
 
 両ジョブでcheckout→Node→uv→固定依存の導入を行う。Node 24.22.2は.nvmrc、Python 3.14.9は既存プロジェクトとそろえ、uv 0.13.6・npm 11.19.1も固定する。CI内のnpm更新は使い捨てrunnerにだけ行い、手元でグローバルのnpmを更新する手順にはしない。
 

@@ -5,12 +5,14 @@
 - この表は計画であり、実施・承認・公開の実績ではない。個人用台帳はローカル専用の `docs/PROGRESS.md` で管理し、共有する状態はREADME・各Dayの確認記録・PRに残す。
 - 各記事のタイトル・概要案は [ARTICLE_PLAN.md](ARTICLE_PLAN.md) にまとめる。この表では開発テーマ・成果物・確認項目を管理する。
 - 業務要件は [REQUIREMENTS.md](REQUIREMENTS.md)、概要は [README.md](../README.md) を参照する。小規模店舗・管理者のみ・税込整数円・整数数量を基本とし、日別・月別の集計切り替えと過去の売上参照を対象とする。
-- Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。Day 21はfeature/day21へpush済み。ローカル検証とGitHub Actionsの2ジョブが成功し、実装・記事ともにレビュー待ち。手順docs/DAY21_COMMANDS.md、構成docs/CI.md、結果docs/DAY21_REVIEW.md。Day 22とQiita操作は別の指示を待つ。
+- Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。
+- Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
+- Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
 - 開発は毎日行う必要はなく、ユーザーの都合に合わせて進める。1回の作業は原則一つのDayを対象とし、実装・設定・設計などの成果物とMarkdown記事をセットで作成する。
 - 各Dayで検証を終えたらレビュー待ちにして停止する。対象Dayへの明示的な「レビューOK」とmainへのマージを経て、次のDayへ進む。
 - 次のDayへの着手には実装完了、必要な動作確認、記事Markdownの完成、レビュー承認が必要。Qiitaへの投稿・予約登録・公開完了は条件に含めない。修正指示はコードと記事の両方に反映する。
 - 開発日と公開日は別に扱う。公開予定日は2026年12月1日〜25日に固定し、Day番号と日付を対応させる。日本時間（Asia/Tokyo）で管理し、公開時刻は未設定。予定日前に全体公開しない。
-- AWSサービス、APIフレームワーク、IaCは候補。採用するDayに公式仕様とLocalStackの対応範囲を確認し、決定事項を記録する。
+- 採用するDayに公式仕様とMiniStackで確認できる範囲を調べ、決定事項を記録する。AWS検証環境には[CloudFormation](AWS_INFRASTRUCTURE.md)を採用した。
 - 公開予定に合わせるために検証やレビューを省略しない。開発範囲・開発日程の変更はユーザーと調整し、公開が遅れても固定の公開予定日は書き換えず実績と分けて記録する。
 
 ## Day 0：Day 1までの準備（Qiita向け追加記事）
@@ -71,7 +73,7 @@ Day 9は [検索仕様](SALE_QUERIES.md)、[各コマンドの解説](DAY9_COMMA
 | --- | --- |
 | Next.jsアプリ | `apps/web/` |
 | Python APIとテスト | `apps/api/` |
-| LocalStack・IaC | `infra/` |
+| MiniStack・LocalStack比較・AWS IaC | `infra/` |
 | 全体の結合・E2Eテスト | `tests/` |
 | 設計判断・操作手順 | `docs/` |
 | Qiita記事 | `qiita/dayNN-<topic>.md` |
@@ -94,6 +96,6 @@ Day 13の成果物は[売上登録画面仕様](SALE_UI.md)、[コマンド解�
 
 Day 14の成果物は[売上管理画面仕様](SALE_MANAGEMENT_UI.md)、[コマンド解説](DAY14_COMMANDS.md)、[確認記録](DAY14_REVIEW.md)、[記事](../qiita/day14-sales-management-ui.md)。検索・詳細・履歴・訂正・取消を扱う。Day 14はPR #13・day14タグで完了。
 
-Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)は承認・マージ済み。Day 18の[CSV取り込み仕様](CSV_IMPORTS.md)、[コマンド解説](DAY18_COMMANDS.md)、[確認記録](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)は承認・マージ済み。Day 19の[認証仕様](AUTHENTICATION.md)、[コマンド解説](DAY19_COMMANDS.md)、[確認記録](DAY19_REVIEW.md)、[記事](../qiita/day19-cognito-authentication-and-access-control.md)はレビュー待ち。Day 20へはまだ進めない。
+Day 15の成果物は[集計API仕様](REPORTS.md)、[コマンド解説](DAY15_COMMANDS.md)、[確認記録](DAY15_REVIEW.md)、[記事](../qiita/day15-sales-aggregation-api.md)。日別・月別・商品別、取消・訂正・件数・ゼロ補完を扱う。Day 15は承認・マージ済み。Day 16の成果物は[ダッシュボード仕様](DASHBOARD.md)、[コマンド解説](DAY16_COMMANDS.md)、[確認記録](DAY16_REVIEW.md)、[記事](../qiita/day16-sales-dashboard.md)。Day 16は承認・マージ済み。Day 17の[CSV仕様](CSV_EXPORTS.md)、[コマンド解説](DAY17_COMMANDS.md)、[確認記録](DAY17_REVIEW.md)、[記事](../qiita/day17-csv-export-and-s3.md)は承認・マージ済み。Day 18の[CSV取り込み仕様](CSV_IMPORTS.md)、[コマンド解説](DAY18_COMMANDS.md)、[確認記録](DAY18_REVIEW.md)、[記事](../qiita/day18-csv-import-validation-and-duplicates.md)は承認・マージ済み。Day 19の[認証仕様](AUTHENTICATION.md)、[コマンド解説](DAY19_COMMANDS.md)、[確認記録](DAY19_REVIEW.md)、[記事](../qiita/day19-cognito-authentication-and-access-control.md)は承認・マージ済み。
 
 Day 22〜23ではDay 19のローカル用メモリーセッションを共有保存先へ移し、Secure Cookie・HTTPS・本番Cognito/JWKS・IAMを確定してから公開配備する。現在のlocal/test専用構成をそのまま本番へ公開しない。
