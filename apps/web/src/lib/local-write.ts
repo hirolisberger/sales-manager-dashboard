@@ -1,33 +1,43 @@
 export const writeReply = (body: unknown, status: number) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Next's worker URL may have a different port; compare public Host and Origin. */
+/** On Lambda only the configured HTTPS origin is trusted, never a forwarded header. */
+export function trustedRequest(request: Request, download = false): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin" && !(download && site === "none"))
+    return false;
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (process.env.APP_ENV === "aws") {
+    const expected = process.env.PUBLIC_ORIGIN;
+    return (
+      !!expected &&
+      /^https:\/\/[a-z0-9]+\.execute-api\.ap-northeast-1\.amazonaws\.com$/.test(
+        expected,
+      ) &&
+      expected === `https://${host}` &&
+      ((download && origin === null) || origin === expected)
+    );
+  }
+  try {
+    const url = new URL(`http://${host}`);
+    return (
+      new URL(request.url).protocol === "http:" &&
+      url.host === host &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) &&
+      ((download && origin === null) || origin === url.origin)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function guardLocalWrite(
   request: Request,
   method: string,
 ): Response | null {
   const url = new URL(request.url);
-  const host = request.headers.get("host");
-  let publicUrl: URL;
-  try {
-    publicUrl = new URL(`http://${host}`);
-  } catch {
-    return writeReply({ code: "FORBIDDEN", uncertain: false }, 403);
-  }
-  if (
-    url.protocol !== "http:" ||
-    !host ||
-    publicUrl.host !== host ||
-    publicUrl.pathname !== "/" ||
-    publicUrl.username ||
-    publicUrl.password ||
-    publicUrl.search ||
-    publicUrl.hash ||
-    !["127.0.0.1", "localhost", "[::1]"].includes(publicUrl.hostname) ||
-    request.headers.get("origin") !== publicUrl.origin ||
-    (request.headers.has("sec-fetch-site") &&
-      request.headers.get("sec-fetch-site") !== "same-origin")
-  )
+  if (!trustedRequest(request))
     return writeReply({ code: "FORBIDDEN", uncertain: false }, 403);
   if (request.method !== method || url.search)
     return writeReply({ code: "INVALID_REQUEST", uncertain: false }, 400);

@@ -33,7 +33,8 @@ Next.js、Python、ローカルAWSエミュレーター、AWSを使用した売�
 - Day 11は2026-11-30に記事レビュー完了と次回開始の指示を確認。PR #10でmainへマージ済み（205452d）。ローカルmainを同コミットへ同期し、注釈day11タグのpushも2026-12-02に確認済み。PRに含まれなかった検証ツール修正521cf7d・記録0116e57は、feature/day12へ保全して引き継いだ。day11タグは修正を含まない。詳細はdocs/DAY11_REVIEW.md。
 - Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。
 - Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
-- Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
+- Day 22は2026-12-18に承認され、[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)でmainへマージ済み（06a6e29）。[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)を同マージへ作成・pushし、feature/day22を保持した。
+- Day 23はfeature/day23で実装中。ローカル手順はdocs/DAY23_COMMANDS.md、実AWSの手順はdocs/DAY23_AWS.md、結果はdocs/DAY23_REVIEW.md。実環境は未検証。コードレビューと実AWSの許可、Qiita公開を個別に扱う。
 - 全25日分の計画は `docs/ROADMAP.md`、実際の状況は `docs/PROGRESS.md` を正とする。
 - 計画の記載や公開予定日の到来を、開発・承認・公開の完了として扱わない。
 

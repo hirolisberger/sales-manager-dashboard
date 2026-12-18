@@ -55,10 +55,20 @@ function productPage(value: unknown): value is ProductPreviewPage {
   );
 }
 
-/** Shared local-only origin validation; never accepts a browser-supplied target. */
+/** The internal URI is a routing marker for the Lambda transport only. */
 export function apiOrigin(base: string | undefined, timeoutMs = 5_000): URL {
   let url: URL;
   try {
+    if (process.env.APP_ENV === "aws") {
+      if (
+        base !== undefined ||
+        !Number.isInteger(timeoutMs) ||
+        timeoutMs < 1 ||
+        timeoutMs > 30000
+      )
+        throw new Error();
+      return new URL("https://api.invalid");
+    }
     if (!base?.trim()) throw new Error();
     url = new URL(base);
     if (

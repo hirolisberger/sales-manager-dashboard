@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { guardLocalWrite, readWriteBody, writeReply } from "@/lib/local-write";
 import { object } from "@/lib/product-input";
-import { sessionCookie, webSessions } from "@/lib/session-store";
+import { sessions } from "@/lib/runtime";
+import { sessionCookie } from "@/lib/session-store";
 export async function POST(request: Request) {
   const guard = guardLocalWrite(request, "POST");
   if (guard) return guard;
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     ?.split(";")
     .map((s) => s.trim())
     .find((s) => s.startsWith(`${sessionCookie}=`));
-  webSessions.remove(cookie?.slice(sessionCookie.length + 1));
+  await sessions().remove(cookie?.slice(sessionCookie.length + 1));
   const response = NextResponse.json(
     { ok: true },
     { headers: { "Cache-Control": "no-store" } },
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   response.cookies.set(sessionCookie, "", {
     httpOnly: true,
     sameSite: "strict",
-    secure: false,
+    secure: process.env.APP_ENV === "aws",
     path: "/",
     maxAge: 0,
   });

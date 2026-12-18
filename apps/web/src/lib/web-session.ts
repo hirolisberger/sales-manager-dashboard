@@ -3,10 +3,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiOrigin } from "./api-client";
 import { writeReply } from "./local-write";
-import { sessionCookie, type WebSession, webSessions } from "./session-store";
+import { apiFetch, sessions } from "./runtime";
+import { sessionCookie, type WebSession } from "./session-store";
 export async function readWebSession() {
   const jar = await cookies();
-  return webSessions.get(jar.get(sessionCookie)?.value);
+  const id = jar.get(sessionCookie)?.value;
+  if (!id) return undefined;
+  return sessions().get(id);
 }
 export async function requireWebSession() {
   const session = await readWebSession();
@@ -24,7 +27,7 @@ function tokenFetch(
       throw new Error("Invalid API destination");
     const headers = new Headers(init?.headers);
     headers.set("Authorization", `Bearer ${session.accessToken}`);
-    const response = await fetch(input, {
+    const response = await apiFetch(input, {
       ...init,
       headers,
       cache: "no-store",
@@ -58,7 +61,7 @@ export async function withWebSession(
       .filter((s) => s.startsWith(`${sessionCookie}=`)) ?? [];
   const id =
     values.length === 1 ? values[0].slice(sessionCookie.length + 1) : undefined;
-  const session = webSessions.get(id);
+  const session = await sessions().get(id);
   if (!session)
     return writeReply({ code: "UNAUTHENTICATED", uncertain: false }, 401);
   try {
@@ -69,7 +72,7 @@ export async function withWebSession(
     );
   } catch (error) {
     if (!(error instanceof SessionRejected)) throw error;
-    webSessions.remove(id);
+    await sessions().remove(id);
     return new Response(
       JSON.stringify({ code: "UNAUTHENTICATED", uncertain: false }),
       {
@@ -77,7 +80,7 @@ export async function withWebSession(
         headers: {
           "Content-Type": "application/json",
           "Cache-Control": "no-store",
-          "Set-Cookie": `${sessionCookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict`,
+          "Set-Cookie": `${sessionCookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${process.env.APP_ENV === "aws" ? "; Secure" : ""}`,
         },
       },
     );

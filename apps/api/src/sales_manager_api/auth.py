@@ -1,4 +1,4 @@
-"""Cognito access-token authentication: fixed local JWKS and store admin group."""
+"""Cognito access-token authentication: fixed JWKS and store admin group."""
 
 import json
 import re
@@ -37,7 +37,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class CognitoAuth:
-    def __init__(self, settings, *, fetch_keys=None):
+    def __init__(self, settings, *, fetch_keys=None, deployed=False):
+        self.deployed = deployed
         self.settings = settings
         self.fetch_keys = fetch_keys or self._keys
         self._cache = {}
@@ -48,7 +49,7 @@ class CognitoAuth:
 
     def configured(self):
         s = self.settings
-        if s.app_env not in {"local", "test"}:
+        if s.app_env == "aws" and not self.deployed:
             raise ApplicationError(503, "AUTH_UNAVAILABLE", "認証を利用できません。")
         if not re.fullmatch(
             re.escape(s.aws_region) + r"_[A-Za-z0-9]{1,64}", s.cognito_pool_id
@@ -63,10 +64,13 @@ class CognitoAuth:
 
     def _keys(self):
         # The token's iss/jku never selects a network destination. No proxies/redirects.
-        url = (
-            f"{self.settings.endpoint_url}/{self.settings.cognito_pool_id}"
-            "/.well-known/jwks.json"
+        self.configured()
+        base = (
+            self.issuer
+            if self.settings.app_env == "aws"
+            else f"{self.settings.endpoint_url}/{self.settings.cognito_pool_id}"
         )
+        url = f"{base}/.well-known/jwks.json"
         with build_opener(ProxyHandler({}), NoRedirect()).open(
             url, timeout=3
         ) as response:

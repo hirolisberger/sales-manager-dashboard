@@ -1,5 +1,6 @@
-"""ASGI app: liveness and local products, sales and reports."""
+"""ASGI app: liveness and products, sales and reports."""
 
+import hmac
 from secrets import token_bytes
 
 from fastapi import Depends, FastAPI
@@ -17,7 +18,9 @@ from sales_manager_api.schemas import HealthResponse
 from sales_manager_api.settings import Settings, load_settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, signing_key: bytes | None = None
+) -> FastAPI:
     app = FastAPI(
         title="Sales Manager API",
         debug=False,
@@ -26,12 +29,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.settings = settings if settings is not None else load_settings()
-    app.state.auth = CognitoAuth(app.state.settings)
+    deployed = signing_key is not None
+    if deployed and (app.state.settings.app_env != "aws" or len(signing_key) < 32):
+        raise ValueError("Invalid signing key configuration")
+    app.state.auth = CognitoAuth(app.state.settings, deployed=deployed)
     app.include_router(auth_router)
-    # Local-only cursors expire after restart; persistent secrets come with deployment.
-    app.state.product_cursor_key = token_bytes(32)
-    app.state.sale_cursor_key = token_bytes(32)
-    app.state.revision_cursor_key = token_bytes(32)
+
+    # Domain separation for warm and cold API instances. Local keys stay ephemeral.
+    def cursor_key(resource: bytes) -> bytes:
+        if signing_key is None:
+            return token_bytes(32)
+        return hmac.digest(
+            signing_key, b"sales-manager:cursor:v1:" + resource, "sha256"
+        )
+
+    app.state.product_cursor_key = cursor_key(b"products")
+    app.state.sale_cursor_key = cursor_key(b"sales")
+    app.state.revision_cursor_key = cursor_key(b"revisions")
     install_error_handlers(app)
     app.add_middleware(RequestContextMiddleware)
     app.include_router(product_router, dependencies=[Depends(require_admin)])
