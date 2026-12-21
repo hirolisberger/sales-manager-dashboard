@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Optional CloudWatch alerts for a deployed sales manager stack in Tokyo.
+Parameters:
+  ApplicationStack:
+    Type: String
+    AllowedPattern: "[a-z][a-z0-9-]{0,59}"
+    Default: sales-manager-dev
+  TopicName:
+    Type: String
+    Description: Existing standard SNS topic with authorized, confirmed subscribers
+    AllowedPattern: "[A-Za-z0-9_-]{1,256}"
+Resources:
+  ApiFailureFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: {Fn::Sub: "/aws/lambda/${ApplicationStack}-api"}
+      FilterPattern: '{ $.event = "sales_api_5xx" }'
+      MetricTransformations:
+        - MetricNamespace: {Fn::Sub: "SalesManager/${ApplicationStack}"}
+          MetricName: ApiHttp5xx
+          MetricValue: "1"
+          DefaultValue: 0
+  ApiHttp5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: {Fn::Sub: "SalesManager/${ApplicationStack}"}
+      MetricName: ApiHttp5xx
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+      OKActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+  ApiErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: {Fn::Sub: "${ApplicationStack}-api"}
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+      OKActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+  ApiThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: {Fn::Sub: "${ApplicationStack}-api"}
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+      OKActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+  WebErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: {Fn::Sub: "${ApplicationStack}-web"}
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+      OKActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+  WebThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: {Fn::Sub: "${ApplicationStack}-web"}
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"
+      OKActions:
+        - Fn::Sub: "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${TopicName}"

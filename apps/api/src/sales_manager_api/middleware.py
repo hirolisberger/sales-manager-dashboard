@@ -42,13 +42,9 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_with_request_id)
-        except Exception as exc:
+        except Exception:
             # No exception message, traceback, body, headers, path or query in logs.
-            logger.error(
-                "request_failed request_id=%s error_type=%s",
-                request_id,
-                type(exc).__name__,
-            )
+            logger.error("request_failed request_id=%s", request_id)
             if started:
                 # A started/streaming response cannot be replaced by JSON.
                 raise RuntimeError("Response processing failed after headers") from None
@@ -57,9 +53,12 @@ class RequestContextMiddleware:
             )
             await response(scope, receive, send_with_request_id)
 
+        method = scope["method"]
+        if method not in {"GET", "POST", "PATCH", "PUT", "DELETE", "HEAD", "OPTIONS"}:
+            method = "OTHER"
         logger.info(
             "request_finished request_id=%s method=%s status=%s",
             request_id,
-            scope["method"],
+            method,
             status,
         )

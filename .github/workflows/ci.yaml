@@ -57,7 +57,7 @@ jobs:
         run: uv run --project infra/local-aws --locked --group contracts python scripts/verify_day04_contract.py
       - name: Check CloudFormation and offline phase changes
         run: |
-          uv run --project infra/aws --locked --offline cfn-lint -r ap-northeast-1 -t infra/aws/template.yaml
+          uv run --project infra/aws --locked --offline cfn-lint -r ap-northeast-1 -t infra/aws/template.yaml infra/aws/monitoring.yaml
           uv run --project apps/api --locked python scripts/verify_day22_infra.py
       - name: Check Web and production build
         run: |
@@ -104,6 +104,8 @@ jobs:
         run: uv run --project apps/api --locked python scripts/verify_day22_infra.py --ministack
       - name: Verify Web to Lambda event format and shared sessions on MiniStack
         run: uv run --project apps/api --locked python scripts/verify_day23_lambda.py
+      - name: Verify failure signals and restore an isolated MiniStack backup
+        run: uv run --project apps/api --locked python scripts/verify_day24_operations.py --ministack
       - name: Run real HTTP and browser checks
         run: uv run --project apps/api --locked python scripts/verify_day20_e2e.py
       - name: Save only the safe result summary

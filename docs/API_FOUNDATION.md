@@ -77,7 +77,7 @@ Day 5でYAMLへ追加したのは、共通500応答と`X-Request-ID`ヘッダー
 
 要求ごとにサーバーがUUIDを生成し、`X-Request-ID`へ入れる。エラー本文のrequest_idと同じ値になる。クライアントが同名ヘッダーを送っても採用しない。
 
-アプリの要求ログは要求ID・HTTPメソッド・ステータス、失敗時は例外の型名だけを記録する。本文・Authorization・URL・クエリ・例外メッセージは記録しない。CLIはUvicornのアクセスログも無効にする。LOG_LEVEL=DEBUGでもFastAPIのdebugはFalseに固定する。
+アプリの要求ログは要求ID・既知のHTTPメソッド（それ以外は `OTHER`）・ステータスを記録する。[Day 24](DAY24_OPERATIONS.md)からは例外の型名も出さず、Lambdaの入口で5xxだけを個別に数える。本文・Authorization・URL・クエリ・例外メッセージは記録しない。CLIはUvicornのアクセスログも無効にする。LOG_LEVEL=DEBUGでもFastAPIのdebugはFalseに固定する。
 
 応答開始後の例外は既に送ったステータスを500 JSONへ置き換えられないため、元の例外メッセージを隠した例外を再送出する。ストリーミング機能は今回実装していない。
 

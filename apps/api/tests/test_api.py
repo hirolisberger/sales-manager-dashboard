@@ -142,3 +142,14 @@ def test_unhandled_error_and_logs_hide_private_data(client, contract_validator, 
     assert any(
         result.headers["x-request-id"] in record.getMessage() for record in records
     )
+
+
+def test_nonstandard_request_method_is_not_logged(client, caplog):
+    caplog.set_level(logging.INFO, logger="sales_manager_api.requests")
+    response = client.request("PRIVATEMARKER", "/health")
+    assert response.status_code == 405
+    messages = [
+        r.getMessage() for r in caplog.records if r.name == "sales_manager_api.requests"
+    ]
+    assert any("method=OTHER" in m for m in messages)
+    assert all("PRIVATEMARKER" not in m for m in messages)
