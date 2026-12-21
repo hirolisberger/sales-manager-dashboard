@@ -134,7 +134,30 @@ def verify_api(base, credentials, *, call=http_call):
     assert not cursor and len(found) == len(set(found)) == 3
     assert set(found) == {first["id"], second["id"], third["id"]}
     assert report(product_id=tea["id"])["amount_yen"] == 330
-    assert report("month")["amount_yen"] == 1430
+    # Day 1 acceptance example. Two sales, three items, two product groups.
+    daily = report()
+    assert [
+        (r["bucket"], r["amount_yen"]) for r in daily["rows"] if r["sale_count"]
+    ] == [
+        ("2025-01-01", 880),
+        ("2025-01-02", 550),
+    ]
+    monthly = report("month")
+    assert monthly["rows"] == [
+        {"bucket": "2025-01", "amount_yen": 1430, "quantity": 3, "sale_count": 2}
+    ]
+    products_report = request("/reports/products?" + urlencode(criteria))
+    for totals in (daily, monthly, products_report):
+        assert (totals["amount_yen"], totals["sale_count"], totals["quantity"]) == (
+            1430,
+            2,
+            3,
+        )
+    assert len(products_report["rows"]) == 2
+    assert {
+        row["product_id"]: (row["amount_yen"], row["quantity"], row["sale_count"])
+        for row in products_report["rows"]
+    } == {coffee["id"]: (1100, 2, 2), tea["id"]: (330, 1, 1)}
     history = request("/sales/" + first["id"] + "/revisions")["items"]
     assert [r["operation"] for r in history] == ["created", "corrected"]
     assert all(r["actor_id"] == actor for r in history)
@@ -177,7 +200,11 @@ def verify_api(base, credentials, *, call=http_call):
     assert hashlib.sha256(data).hexdigest() == job["sha256"]
     rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
     assert len(rows) == job["row_count"] == 3
-    assert {r["sale_id"] for r in rows} == {first["id"], third["id"]}
+    assert {(r["sale_id"], r["product_id"]) for r in rows} == {
+        (first["id"], coffee["id"]),
+        (first["id"], tea["id"]),
+        (third["id"], coffee["id"]),
+    }
     assert (
         sum(int(r["line_amount_yen"]) for r in rows)
         == job["amount_yen"]
@@ -185,6 +212,11 @@ def verify_api(base, credentials, *, call=http_call):
         == 1430
     )
     assert sum(int(r["quantity"]) for r in rows) == job["quantity"] == 3
+    for product in products_report["rows"]:
+        matching = [r for r in rows if r["product_id"] == product["product_id"]]
+        assert sum(int(r["line_amount_yen"]) for r in matching) == product["amount_yen"]
+        assert sum(int(r["quantity"]) for r in matching) == product["quantity"]
+        assert len({r["sale_id"] for r in matching}) == product["sale_count"]
     checks.append("s3_download_bom_sha256_size_three_rows_and_dashboard_equal_1430")
 
     text = (

@@ -1,14 +1,18 @@
 # sales-manager-dashboard / 売上管理システム
 
-小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
+小規模店舗向けの売上管理システムです。管理者が商品を登録し、過去の取引を含む売上を入力・訂正・取消できます。日別・月別・商品別に集計し、同じ条件のCSVを出力できます。画面はNext.js、業務処理はPythonとFastAPI、ローカルのデータ保存と認証はMiniStackを使います。
 
-Day 0〜23はレビュー承認・mainへのマージ済みです。Day 23は[PR #22](https://github.com/hirolisberger/sales-manager-dashboard/pull/22)でマージし、[day23タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day23)は `eb665ba` を参照します。各featureブランチは保持します。
+## まず試す
 
-**Day 24はレビュー待ちです。** APIのHTTP 5xxを記録し、[監視用CloudFormation](infra/aws/monitoring.yaml)に5個のアラームを定義しました。異常と復帰の判定を手元で模擬し、MiniStackでSNSからSQSへの通知と、訂正済みの売上を別の表に復元する試験を行いました。手元で試すには[確認コマンド](docs/DAY24_COMMANDS.md)を使ってください。[運用手順](docs/DAY24_OPERATIONS.md)、[検証記録](docs/DAY24_REVIEW.md)、[記事の原稿](qiita/day24-operations-monitoring-and-recovery.md)に詳細があります。
+- **動かしてみる**　[最終版の起動と確認](docs/DAY25_COMMANDS.md)の手順1〜4で、実AWSの認証情報を用意せずターミナル1つでブラウザー試験まで実行できます。自分で画面を操作する場合は手順5へ進みます。
+- **作り方を読む**　[全25回の目次](docs/SERIES.md)から各回の原稿と当時のコードを開けます。[最終回](qiita/day25-sales-dashboard-retrospective.md)では、最初の設計例を使い、訂正・取消後の1,430円を日別の内訳とCSVの3明細まで照合しました。
+- **検証範囲を知る**　[最終確認記録](docs/DAY25_REVIEW.md)にテスト結果と残課題を、[運用・撤去の確認表](docs/DAY25_OPERATIONS.md)に検証環境を残す場合と撤去する場合の手順をまとめました。
+
+Day 24まで承認・マージ済みです。[PR #23](https://github.com/hirolisberger/sales-manager-dashboard/pull/23)のマージコミット `eb7d74d` に[day24タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day24)を付けました。**Day 25はレビュー待ちです。** 承認後にマージし、`day25` タグを作成します。
 
 Day 23は東京の検証環境で、修正版のAPIを使いログインからCSV取り込みまで7項目の成功を確認しました。現在は `private` でWebを非公開にし、Day 25完了まで検証ユーザーと公開用のIAM権限は維持します。[API更新手順](docs/DAY23_API_UPDATE.md)、[ローカル検証](docs/DAY23_COMMANDS.md)、[検証記録](docs/DAY23_REVIEW.md)、[記事](qiita/day23-ministack-to-aws-lambda.md)、[AWS構成と費用・撤去方法](docs/AWS_INFRASTRUCTURE.md)、[実AWSの手順](docs/DAY23_AWS.md)を参照してください。
 
-## 目指す機能
+## 主な機能
 
 - 小規模店舗の商品別売上管理
 - 売上の登録・一覧・詳細・訂正・取消
@@ -16,7 +20,7 @@ Day 23は東京の検証環境で、修正版のAPIを使いログインからCS
 - 期間や商品による検索、日別・月別・商品別の集計、ダッシュボード
 - 日別・月別の表示切り替えと、過去の指定日・月の売上の参照
 - CSVによる出力と取り込み
-- 認証・アクセス制御、入力検証、監視
+- 認証・アクセス制御、入力検証、監視用テンプレート（実AWSには未配備）
 - ローカルAWSエミュレーターでの検証とAWSへのデプロイ
 
 ## ユーザーから確認済みの業務前提
@@ -61,8 +65,8 @@ AdventCalendar_2026/
     ├── AGENTS.md            # 開発・記事・レビュー・Git・公開のルール
     ├── README.md            # 概要と進め方
     ├── apps/
-    │   ├── web/             # Next.js・npmロック・設定見本・起動確認ページ
-    │   └── api/             # Pythonパッケージ・uvロック・設定見本
+    │   ├── web/             # Next.js・ログイン・商品・売上・集計・CSVの各画面
+    │   └── api/             # FastAPI・業務処理・データ保存・認証
     ├── .github/workflows/ci.yaml # GitHub Actionsの品質確認
     ├── infra/aws/           # CloudFormation定義と検査ツールのロック
     ├── infra/local-aws/     # 検証専用SDK・ロックとLocalStack比較用Compose
@@ -121,6 +125,10 @@ AdventCalendar_2026/
     │   ├── DAY24_COMMANDS.md # 通知・復元のローカル確認
     │   ├── DAY24_OPERATIONS.md # 検知・調査・復旧・保存期間
     │   ├── DAY24_REVIEW.md # Day 24の確認記録
+    │   ├── DAY25_COMMANDS.md # 最終版の起動・動作確認
+    │   ├── DAY25_OPERATIONS.md # 維持・撤去の判断
+    │   ├── DAY25_REVIEW.md # 最終確認と改善計画
+    │   ├── SERIES.md # 全25回の目次
     │   ├── DASHBOARD.md # Day 16の集計画面仕様
     │   ├── DAY16_COMMANDS.md # Day 16の手動・自動確認
     │   ├── DAY16_REVIEW.md # Day 16の検証とレビュー
@@ -165,7 +173,8 @@ AdventCalendar_2026/
         ├── day21-github-actions-quality-checks.md # Qiita向けDay 21記事
         ├── day22-aws-cloudformation-and-permissions.md # Qiita向けDay 22記事
         ├── day23-ministack-to-aws-lambda.md # Day 23の原稿
-        └── day24-operations-monitoring-and-recovery.md # Day 24の原稿
+        ├── day24-operations-monitoring-and-recovery.md # Day 24の原稿
+        └── day25-sales-dashboard-retrospective.md # Day 25の原稿
 ```
 
 `AdventCalendar_2026/` の直下にある `sales-manager-dashboard/` が、プロジェクトとGitのルートです。これまでの成果物と `.git` をすべてこの中に移動しました。今後作成するソースコード、記事、設定、ドキュメントもこの中に配置します。
@@ -188,7 +197,7 @@ cd sales-manager-dashboard
 
 準備の記録は [DAY0_SETUP.md](docs/DAY0_SETUP.md)、公開用の本文は [Day 0記事](qiita/day00-project-setup-and-github.md) にまとめています。ユーザーの方針変更により、Day 0もQiita公開を想定して作成します。本編25記事とは別の準備編とし、公開日は未定です。Day 1〜25の公開予定日は維持します。
 
-Day 0の資料と記事は `feature/day00` で作成し、2026-10-28にレビュー承認を受けてローカルmainへマージしました。記事のコマンド例では個人名・メールアドレス・PC名・ローカルパスを仮表記にします。個人アカウント側の公開用リポジトリは作成済みで、記事に確定したURLを記載しています。Day 1はユーザーの開始指示を受けてから着手します。Qiitaへの投稿は別途の明示的な指示が必要です。
+Day 0の資料と記事は `feature/day00` で作成し、2026-10-28にレビュー承認を受けてローカルmainへマージしました。記事のコマンド例では個人名・メールアドレス・PC名・ローカルパスを仮表記にします。個人アカウント側の公開用リポジトリは作成済みで、記事に確定したURLを記載しています。Qiitaへの投稿は別途の明示的な指示が必要です。
 
 ## 開発とレビュー
 
@@ -205,15 +214,11 @@ Day 1の成果物は [要件定義](docs/REQUIREMENTS.md)、[全体設計](docs/
 
 このPR・タグ運用は、2026-10-29のユーザー指示によりDay 2以降に適用します。featureのpush・PR作成と、レビュー承認後のPRマージ・タグのpushは、この方針に沿って行います。Day 0・Day 1はローカルでマージした実績を保持し、過去Dayのタグ付与は別途の指示を受けて行います。
 
-featureブランチはpush後にGitHubから確認でき、マージ後も原則保持します。Qiita記事では、各Dayの完成版を `day01`、`day02` などのタグで案内します。例えば `day02` 作成・push後の参照先は `https://github.com/hirolisberger/sales-manager-dashboard/tree/day02` です。タグはそのDayまでのコード・設定・記事を含む状態を参照します。共有済みタグは移動・上書きせず、修正時には別タグを付けます。
+featureブランチはpush後にGitHubから確認でき、マージ後も原則保持します。Qiita記事では、Day 1はマージコミット、Day 2以降の完成版は `day02` などのタグで案内します。例えば `day02` 作成・push後の参照先は `https://github.com/hirolisberger/sales-manager-dashboard/tree/day02` です。タグはそのDayまでのコード・設定・記事を含む状態を参照します。共有済みタグは移動・上書きせず、修正時には別タグを付けます。
 
 次のDayへの着手には、実装完了、必要な動作確認の実施、記事Markdownの完成、ユーザーのレビュー承認が必要です。Qiitaへの投稿・予約登録・公開完了は着手条件に含めません。レビュー待ちの間は次のDayへ自動的に進みません。
 
 各Dayの完了報告には、実装内容、変更ファイル、テスト・動作確認結果、記事保存先、レビュー確認項目、未解決事項、次のDayへ進める状態かどうかを記載します。
-
-Gitリポジトリのルートはsales-manager-dashboard/です。作者名・GitHub上の紐づけ先はhirolisbergerとし、確認済みnoreplyを使います。作業ブランチはPR #17マージ済みmain 47f760aから作成したfeature/day19です。Day 19はレビュー待ちで、PRは既定どおりブラウザーで作成・マージします。
-
-GitHubの接続先は [hirolisberger/sales-manager-dashboard](https://github.com/hirolisberger/sales-manager-dashboard) です。承認済みのDay 0資料・記事を含むmainの初回pushを完了し、ローカルとGitHub側のコミットID一致を確認しています。個人環境の認証・復旧記録はローカル資料で管理し、公開リポジトリには含めません。
 
 詳しいルールは [AGENTS.md](AGENTS.md)、各Dayの到達点は [ROADMAP.md](docs/ROADMAP.md)、全25記事のタイトル・概要案は [ARTICLE_PLAN.md](docs/ARTICLE_PLAN.md) を参照してください。
 
@@ -235,24 +240,21 @@ GitHubの接続先は [hirolisberger/sales-manager-dashboard](https://github.com
 
 Qiita記事URLは限定共有・予約登録時にも取得後に記録します。公開が遅れても予定日は書き換えず、実際の公開日時と遅延理由を別に残します。
 
-## ローカル開発を始める前に
+## ローカルで最終版を確認する
 
-採用版はNode.js 24.22.2 / npm 11.19.1、Python 3.14.9 / uv 0.13.6です。導入・設定・停止方法は [DEVELOPMENT.md](docs/DEVELOPMENT.md) を参照してください。実行環境を切り替えた上で、プロジェクトルートから実行します。
+[開発環境](docs/DEVELOPMENT.md)のツールに加え、Docker ComposeとGoogle Chromeを用意します。次はリポジトリのルートで、新規の作業用コピーに依存を導入する例です。既存の開発サーバーを止め、Dockerを起動してから実行します。
 
 ```sh
-npm --prefix apps/web ci
+npm --prefix apps/web ci --no-audit --no-fund
 uv sync --project apps/api --locked
-npm --prefix apps/web run dev
+docker compose --env-file /dev/null -f compose.yaml up -d --wait
+uv run --project apps/api --locked python scripts/verify_day20_e2e.py
 ```
 
-`http://127.0.0.1:3000` で確認用ページを表示します。別のターミナルでPython環境を確認します。
+APIが8項目、ブラウザーが4件成功し、`real_aws` が `false` であることを確認します。テスト専用データは自動で片付けます。今回自分で起動したMiniStackは、確認後に次のコマンドで停止できます。名前付きボリュームは残ります。
 
 ```sh
-uv run --project apps/api --locked sales-manager-api
+docker compose --env-file /dev/null -f compose.yaml down
 ```
 
-Python側はDay 5からHTTPサーバーを起動します。別ターミナルの`curl -i http://127.0.0.1:8000/health`で確認し、停止はCtrl+Cです。詳しくは [DAY5_COMMANDS.md](docs/DAY5_COMMANDS.md) を参照してください。Day 6のMiniStackへの保存・初期データは [DAY6_COMMANDS.md](docs/DAY6_COMMANDS.md) で別に確認します。
-
-実認証情報は `.env` などのローカル設定や適切な秘密情報管理先に置き、Gitには含めません。共有する設定見本にはダミー値を使います。AWS実環境へのデプロイや課金リソースの作成は、対象と変更内容を確認してから行います。
-
-商品管理画面を開くには[Day 12の手順](docs/DAY12_COMMANDS.md)に従い、Python APIとNext.jsを別ターミナルで起動します。API_BASE_URLはNext.jsサーバーだけに渡します。
+詳しい前提条件、ログインして試す手順、復旧の試験は[Day 25のコマンド解説](docs/DAY25_COMMANDS.md)にあります。実認証情報や手元の検証アカウントのパスワードはGitに含めません。
