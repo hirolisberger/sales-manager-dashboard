@@ -1,4 +1,4 @@
-"""Local product HTTP routes; authentication is introduced in Day 19."""
+"""Authenticated product HTTP routes."""
 
 import re
 from typing import Annotated
@@ -25,10 +25,6 @@ router = APIRouter(prefix="/products")
 
 def product_service(request: Request, principal: Admin):
     settings = request.app.state.settings
-    if settings.app_env not in {"local", "test"}:
-        raise ApplicationError(
-            503, "TEMPORARILY_UNAVAILABLE", "商品APIはローカル開発でのみ利用できます。"
-        )
     client = dynamodb_client(settings)
     try:
         yield ProductService(

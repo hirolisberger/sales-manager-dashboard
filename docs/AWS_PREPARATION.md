@@ -11,13 +11,13 @@
 | 22 | IaC・配信構成・権限・費用・撤去方法の確定 | 不要。cfn-lint、テンプレート内の比較、MiniStackで検査 |
 | 23 | 許可したAWS環境へのデプロイ・動作確認 | 必要。実アカウント参照・変更セット作成の前にログインと権限を確認 |
 
-今回は準備手順の説明まで。AWSアカウントや認証ファイルを読み取っておらず、AWSリソース作成・配備・IAM変更も実施していない。
+Day 23では、検証担当者が手元でログインと接続先の照合を完了した。確認範囲と残りの作業は[検証記録](DAY23_REVIEW.md)を参照する。
 
 ## 今、コンソールで準備できること
 
 1. 開発・検証に使用できるAWSアカウントを用意する。既存の業務アカウントなら管理者が認める環境を使う。対象アカウントを取り違えないよう、用途を控える。
 2. ルートユーザーへMFAを設定し、普段の操作は別のIAMユーザーまたはフェデレーションしたロールで行う。ルートユーザーのアクセスキーは作成しない。[AWSのルートユーザー管理](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)
-3. 請求画面と通知先を確認し、AWS Budgetsで許容する月額と通知しきい値を設定する。通知は予算超過時の自動停止や支払額の上限を保証しない。集計・通知には遅延がある。[AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[通知の注意点](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html)
+3. 料金の確認方法を決める。AWS Budgetsを利用する場合は、許容する月額、通知先としきい値を設定する。通知は予算超過時の自動停止や支払額の上限を保証しない。集計・通知には遅延がある。[AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[通知の注意点](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html)
 4. 検証用スタックのリージョンは東京 `ap-northeast-1` とした。アカウント側で利用可能なことを確認する。
 5. パスワードや復旧コードはパスワード管理ツールなどで保管する。GitHubのPAT、LocalStackのAuth Token、AWSの認証情報、アプリのCognitoログインは別のものとして管理する。
 
@@ -53,7 +53,7 @@ aws sts get-caller-identity --profile sales-manager-dev
 
 こちらも各行は別コマンド。`aws login` はブラウザーでの認証待ちになる。リージョンには `ap-northeast-1` を指定する。`SignInLocalDevelopmentAccess` はログイン用の権限で、CloudFormation・ECRなどの操作権限は別途確認する。
 
-今回の手元の環境ではAWS CLI v2.32.3の導入をバージョン表示で確認した。Day 22の動作確認ではCLIを使わない。導入する際は[公式のインストール手順](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)に従う。この文書のCLI例は実AWSで未実行。
+今回の手元の環境ではAWS CLI v2.32.3の導入をバージョン表示で確認した。Day 22の動作確認ではCLIを使わない。導入する際は[公式のインストール手順](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)に従う。プロファイル名 `sales-manager-dev` は例。既存のプロファイルで接続先を確認できた場合は、その名前を[Day 23の手順](DAY23_AWS.md)でも使う。
 
 ## 認証情報と対象の扱い
 
@@ -61,5 +61,5 @@ aws sts get-caller-identity --profile sales-manager-dev
 - `get-caller-identity`の結果は自分の画面で確認する。認証情報、認証用URL、コード、出力全文をチャットへ貼る必要はない。
 - 設定後に伝える情報は「ログイン確認済み」「使用リージョン」「SSOかブラウザーログインか」「予算の希望」で足りる。配備前には対象アカウントと作成差分を手元で照合する。
 - MiniStackのローカルSDKは実資格情報・profile・別エンドポイントから分離されている。AWSログインをしても、Day 20のテストをAWSへ切り替えない。
-- Day 23でLambda向けの接続処理と共有セッションを追加した。[AWSでの実際の動作](DAY23_AWS.md)は未確認。アカウントの準備とリソース作成は別に進める。
+- Day 23でLambda向けの接続処理と共有セッションを追加した。[実AWSの検証](DAY23_REVIEW.md)でログインとログアウトを確認した。[修正版APIの反映](DAY23_API_UPDATE.md)と一時権限の解除は非公開のまま完了した。アカウントの準備とリソース作成は別に進める。
 - AWSへの適用は、構成、権限、見積もり、削除方法を提示してから行う。GitHubやQiitaのレビュー承認だけではAWSへの作成許可として扱わない。

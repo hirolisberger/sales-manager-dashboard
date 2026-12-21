@@ -1,4 +1,4 @@
-"""Local/test CSV creation, receipts and server-proxied downloads."""
+"""CSV creation, receipts and server-proxied downloads."""
 
 from typing import Annotated
 

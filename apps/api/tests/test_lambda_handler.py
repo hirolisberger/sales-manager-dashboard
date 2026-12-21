@@ -1,13 +1,21 @@
 """Offline checks: no AWS account, connection or real credentials."""
 
+import base64
+import csv
 import json
+import time
+from io import BytesIO, StringIO
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
+from uuid import uuid4
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from sales_manager_api import lambda_handler as entry
 from sales_manager_api.app import create_app
 from sales_manager_api.aws import signing_secret
+from sales_manager_api.csv_exports import COLUMNS
 from sales_manager_api.settings import Settings
 
 REGION = "ap-northeast-1"
@@ -42,6 +50,113 @@ def runtime():
     with patch.dict("os.environ", env, clear=True):
         yield env
     entry.adapter.cache_clear()
+
+
+@pytest.fixture
+def gateway(runtime, monkeypatch):
+    """Exercise the AWS entry point and real authorization with offline services."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
+    public.update(kid="unit", use="sig", alg="RS256")
+    db, s3 = Mock(), Mock()
+    db.get_item.return_value = {}
+    db.query.return_value = {"Items": []}
+    monkeypatch.setattr(entry, "signing_secret", lambda *_: "A" * 64)
+    monkeypatch.setattr(
+        "sales_manager_api.aws._client",
+        lambda settings, name: {"dynamodb": db, "s3": s3}[name],
+    )
+    auth = entry.adapter(FUNCTION).app.state.auth
+    auth.fetch_keys = lambda: {"keys": [public]}
+    actor = str(uuid4())
+
+    def invoke(path, body=None, group="sales-demo-admins"):
+        method = "GET" if body is None else "POST"
+        headers = {"content-type": "application/json", "idempotency-key": str(uuid4())}
+        if group is not None:
+            now = int(time.time())
+            token = jwt.encode(
+                {
+                    "iss": auth.issuer,
+                    "sub": actor,
+                    "token_use": "access",
+                    "client_id": runtime["COGNITO_CLIENT_ID"],
+                    "cognito:groups": [group],
+                    "iat": now,
+                    "exp": now + 900,
+                },
+                key,
+                algorithm="RS256",
+                headers={"kid": "unit"},
+            )
+            headers["authorization"] = "Bearer " + token
+        event = {
+            "version": "2.0",
+            "requestContext": {
+                "http": {"path": path, "sourceIp": "127.0.0.1", "method": method}
+            },
+            "headers": headers,
+            "isBase64Encoded": True,
+            "body": base64.b64encode(json.dumps(body).encode()).decode()
+            if body
+            else "",
+        }
+        return entry.handler(event, SimpleNamespace(invoked_function_arn=FUNCTION))
+
+    return invoke, db, s3
+
+
+def test_deployed_product_registration(gateway, runtime):
+    invoke, db, _ = gateway
+    product = {"code": "TEA", "name": "紅茶", "default_unit_price_yen": 330}
+    result = invoke("/products", product)
+    assert result["statusCode"] == 201
+    assert json.loads(result["body"])["code"] == product["code"]
+    writes = db.transact_write_items.call_args.kwargs["TransactItems"]
+    assert len(writes) == 3
+    for action in writes:
+        assert action["Put"]["TableName"] == runtime["DYNAMODB_TABLE"]
+        assert action["Put"]["Item"]["PK"]["S"].startswith("STORE#demo#")
+
+
+def test_deployed_empty_csv(gateway, runtime):
+    invoke, db, s3 = gateway
+    period = {"start_date": "2026-01-01", "end_date": "2026-01-01"}
+    result = invoke("/exports/sales", period)
+    assert result["statusCode"] == 201
+    job = json.loads(result["body"])
+    assert job["row_count"] == job["sale_count"] == 0
+    assert db.query.call_args.kwargs["TableName"] == runtime["DYNAMODB_TABLE"]
+    db.transact_write_items.assert_called_once()
+    s3.put_object.assert_called_once()
+    saved = s3.put_object.call_args.kwargs
+    assert saved["Bucket"] == runtime["S3_EXPORT_BUCKET"]
+    assert saved["Key"].startswith("exports/demo/")
+    rows = csv.reader(StringIO(saved["Body"].decode("utf-8-sig"), newline=""))
+    assert list(rows) == [list(COLUMNS)]
+
+    job_item = db.transact_write_items.call_args.kwargs["TransactItems"][0]["Put"][
+        "Item"
+    ]
+    db.get_item.return_value = {"Item": job_item}
+    s3.get_object.return_value = {
+        "Body": BytesIO(saved["Body"]),
+        "ContentLength": len(saved["Body"]),
+        "ContentType": saved["ContentType"],
+    }
+    download = invoke(job["download_url"])
+    assert download["statusCode"] == 200 and download["isBase64Encoded"]
+    assert base64.b64decode(download["body"]) == saved["Body"]
+
+
+@pytest.mark.parametrize(
+    ("group", "status"), [(None, 401), ("sales-other-admins", 403)]
+)
+def test_deployed_storage_requires_store_admin(gateway, group, status):
+    invoke, db, s3 = gateway
+    for path in ("/products", "/sales"):
+        assert invoke(path, group=group)["statusCode"] == status
+    assert not db.mock_calls and not s3.mock_calls
 
 
 @pytest.mark.parametrize(

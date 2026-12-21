@@ -1,4 +1,4 @@
-"""Local/test-only sale registration, search, correction, cancellation and history."""
+"""Authenticated sale registration, search, correction, cancellation and history."""
 
 import re
 from typing import Annotated
@@ -23,10 +23,6 @@ router = APIRouter(prefix="/sales")
 
 def sale_service(request: Request, principal: Admin):
     settings = request.app.state.settings
-    if settings.app_env not in {"local", "test"}:
-        raise ApplicationError(
-            503, "TEMPORARILY_UNAVAILABLE", "売上APIはローカル開発でのみ利用できます。"
-        )
     client = dynamodb_client(settings)
     try:
         yield SaleService(

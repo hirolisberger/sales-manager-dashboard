@@ -1,4 +1,4 @@
-"""Read-only CSV validation and explicit local/test all-or-nothing import."""
+"""Read-only CSV validation and explicit all-or-nothing import."""
 
 import json
 from typing import Annotated

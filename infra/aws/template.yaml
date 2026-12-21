@@ -121,6 +121,7 @@ Resources:
   CursorKey:
     Type: AWS::SecretsManager::Secret
     Properties:
+      Name: {Fn::Sub: "${AWS::StackName}-CursorKey-signing"}
       GenerateSecretString:
         PasswordLength: 64
         ExcludePunctuation: true

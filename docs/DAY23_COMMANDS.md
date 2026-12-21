@@ -33,7 +33,13 @@ npm --prefix apps/web run typecheck
 npm --prefix apps/web test
 ```
 
-1行目はLambdaの設定不足、誤った接続先、秘密情報の参照範囲、署名鍵とJWKSなど16件。2行目はTypeScriptの検査で、エラーが出ずにプロンプトが戻れば成功。3行目はNodeの全529件で `fail 0` を確認する。
+1行目はLambdaの設定不足、誤った接続先、秘密情報の参照範囲、署名鍵とJWKSなど20件。うち4件は実際のLambdaハンドラーに模擬イベントを渡す。実行時に作った鍵で署名を確認し、商品登録の201、売上0件のCSV作成の201と取得の200、未認証の401、他店舗管理者の403を検査する。AWSの応答は模擬している。2行目はTypeScriptの検査で、エラーが出ずにプロンプトが戻れば成功。3行目はNodeの全529件で `fail 0` を確認する。
+
+停止後の照会処理だけを手元で試す場合、次の8件はAWSの応答を模擬する。手順1の仮想環境を使い、AWSへのログインは不要。
+
+```sh
+.tools/uv/bin/uv run --project apps/api --locked pytest scripts/test_day23_web.py -k after_stop -q
+```
 
 ## 3. MiniStackでイベントの受け渡しを検証する
 
@@ -70,6 +76,17 @@ bash scripts/verify_day23_images.sh
 - 1行目はPythonのLambdaイメージを作る。2行目はNext.jsのstandalone出力とLambda Web Adapterをまとめる。`--load` でローカルのDockerに読み込む。イメージの送信は行わない。
 - 3行目は2つのコンテナを外部通信なし・読み取り専用で起動する。`API image OK` と `Web image OK` を確認する。ログインページ、CSVひな型、許可されていない書き込みの拒否を確認する。ここでのHTTP確認はコンテナ内部で完結し、ブラウザーで開けるURLは発行しない。
 - 検証用コンテナは自動終了し、ローカルイメージは残る。この試験はLambdaサービスの実行環境や実際のAPI Gatewayからの通信を再現しない。
+
+### 初回配備後にAPIだけを修正した場合
+
+今回の修正版は別タグで作成済み。イメージを削除した場合やソースを再変更した場合だけ、次の1行目からやり直す。2行目は修正版の中のPythonソースを手元と照合し、AWSモードの起動条件を外部通信なしで確認する。通常の `:day23` タグに初回のイメージを残している場合、そちらを指定するとソースの不一致で止まる。
+
+```sh
+docker buildx build --platform linux/amd64 --provenance=false --sbom=false --load -t sales-manager-api:day23-fix -f infra/aws/api.Dockerfile apps/api
+bash scripts/verify_day23_images.sh --api-fix
+```
+
+`API image OK` を確認する。AWSへの送信は行わない。[非公開のままAPIだけを更新する手順](DAY23_API_UPDATE.md)は別途検証担当者が行う。
 
 ## 6. 検証後
 

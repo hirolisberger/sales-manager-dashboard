@@ -47,9 +47,16 @@ class CognitoAuth:
         self._lock = threading.Lock()
         self._attempts = deque()
 
+    @property
+    def runtime_ready(self) -> bool:
+        # Only the Lambda entry point supplies the deployment signing key.
+        return self.settings.app_env in {"local", "test"} or (
+            self.settings.app_env == "aws" and self.deployed
+        )
+
     def configured(self):
         s = self.settings
-        if s.app_env == "aws" and not self.deployed:
+        if not self.runtime_ready:
             raise ApplicationError(503, "AUTH_UNAVAILABLE", "認証を利用できません。")
         if not re.fullmatch(
             re.escape(s.aws_region) + r"_[A-Za-z0-9]{1,64}", s.cognito_pool_id
@@ -232,7 +239,12 @@ class CognitoAuth:
 
 
 def require_admin(request: Request):
-    return request.app.state.auth.principal(request.headers)
+    auth = request.app.state.auth
+    if not auth.runtime_ready:
+        raise ApplicationError(
+            503, "TEMPORARILY_UNAVAILABLE", "APIの実行環境を確認してください。"
+        )
+    return auth.principal(request.headers)
 
 
 Admin = Annotated[Principal, Depends(require_admin)]
