@@ -1,6 +1,6 @@
 # Day 23の検証記録
 
-2026-12-21（日本時間）。`feature/day23` でレビュー待ち。[実環境](DAY23_AWS.md)でログイン・ログアウトとログイン前のメニュー非表示を確認した。商品登録とCSV処理に失敗し、Webの公開を停止した。[修正版API](DAY23_API_UPDATE.md)は[ローカル検証](DAY23_COMMANDS.md)後、非公開のままLambdaに配備した。更新用の一時権限は解除済み。再公開後、商品登録、CSV出力、CSV取り込みを含む7項目が成功した。検証後にCloudFormationで非公開への更新完了を確認した。停止後の照会でも非公開の16件が一致し、公開用リソースは0件だった。Day 23全体のレビューは未承認。[Qiita原稿](../qiita/day23-ministack-to-aws-lambda.md)の公開予定日は2026-12-23。
+2026-12-21（日本時間）。`feature/day23` はレビュー承認・マージ済み。[実環境](DAY23_AWS.md)でログイン・ログアウトとログイン前のメニュー非表示を確認した。商品登録とCSV処理に失敗し、Webの公開を停止した。[修正版API](DAY23_API_UPDATE.md)は[ローカル検証](DAY23_COMMANDS.md)後、非公開のままLambdaに配備した。更新用の一時権限は解除済み。再公開後、商品登録、CSV出力、CSV取り込みを含む7項目が成功した。検証後にCloudFormationで非公開への更新完了を確認した。停止後の照会でも非公開の16件が一致し、公開用リソースは0件だった。[Qiita原稿](../qiita/day23-ministack-to-aws-lambda.md)の公開予定日は2026-12-23。
 
 ## レビューする順番
 
@@ -116,4 +116,8 @@
 - [x] 2026-12-21に検証担当者がDay 25完了までの維持方針を決定した。Webは非公開、Cognitoの検証ユーザーは有効のまま、専用ロールの `SalesManagerWeb` は登録したままとする。解除済みの `SalesManagerApiUpdate` は追加しない。Day 25完了時に扱いを再確認する。
 - [ ] 実際の利用料金を確認する。
 
-実AWSの操作は検証担当者が行う。Qiita投稿は未実施。Day 24はDay 23の検証、レビュー承認、マージ、開始指示を待つ。
+実AWSの操作は検証担当者が行う。Qiita投稿は未実施。Day 24の開始指示を受けた。
+
+## 承認・マージ記録
+
+2026-12-21にドキュメントのレビュー完了を確認。[PR #22](https://github.com/hirolisberger/sales-manager-dashboard/pull/22)の提出先端 `b327258` とマージコミット `eb665ba` のツリーは一致。[PRのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50737027448)と[mainのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50737046249)は成功。注釈付き[day23タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day23)の参照先が同じマージコミットで、`feature/day23` も保持されていることを確認した。

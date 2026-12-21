@@ -48,7 +48,7 @@ AWSアカウント、リージョン、スタック名の組で環境を区切�
 | ApiRole | GetSecretValue | 同じスタックのカーソル署名鍵だけ |
 | 両ロール | CreateLogStream、PutLogEvents | 各自のロググループだけ。保持7日 |
 
-[トランザクションのIAM評価](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html)に合わせて内部操作ごとに許可する。DynamoDBはPK/SK文字列、オンデマンド、業務テーブルはポイントインタイムリカバリを有効化する。S3は公開ブロック4項目、所有者強制、SSE-S3、非TLSのアクセス拒否を設定する。CSVの取得期限24時間と保管期間は別に管理し、自動消去はDay 24で検討する。
+[トランザクションのIAM評価](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html)に合わせて内部操作ごとに許可する。DynamoDBはPK/SK文字列、オンデマンド、業務テーブルはポイントインタイムリカバリを有効化する。S3は公開ブロック4項目、所有者強制、SSE-S3、非TLSのアクセス拒否を設定する。CSVの取得期限24時間と保管期間は別に管理し、[Day 24の運用手順](DAY24_OPERATIONS.md)に自動消去の案と適用条件を記載した。
 
 CognitoはLite、管理者作成のみ。アプリクライアントは `USER_PASSWORD_AUTH` を利用し、管理者グループは `sales-demo-admins`、アクセストークンは15分。[InitiateAuth](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_InitiateAuth.html)はIAM許可で制御するAPIではない。管理者作成・グループ変更権限を実行ロールには渡さない。テンプレート内にユーザーや初期パスワードは置かない。
 

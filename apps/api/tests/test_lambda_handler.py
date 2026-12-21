@@ -7,10 +7,11 @@ import time
 from io import BytesIO, StringIO
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import jwt
 import pytest
+from botocore.exceptions import ClientError
 from cryptography.hazmat.primitives.asymmetric import rsa
 from sales_manager_api import lambda_handler as entry
 from sales_manager_api.app import create_app
@@ -256,3 +257,60 @@ def test_secret_client_closed_and_local_refused(runtime):
         assert signing_secret(Settings(), SECRET) == "test"
         fake.get_secret_value.assert_called_once_with(SecretId=SECRET)
         fake.close.assert_called_once()
+
+
+def test_storage_failure_correlates_one_signal_and_recovers(gateway, capsys, caplog):
+    invoke, db, _ = gateway
+    db.query.side_effect = ClientError(
+        {"Error": {"Code": "InternalServerError", "Message": "private-marker"}},
+        "Query",
+    )
+    response = invoke("/products")
+    assert response["statusCode"] == 503
+    request_id = response["headers"]["x-request-id"]
+    assert UUID(request_id).version == 4
+    assert json.loads(response["body"])["error"]["request_id"] == request_id
+    output = capsys.readouterr()
+    assert json.loads(output.out) == {
+        "event": "sales_api_5xx",
+        "status": 503,
+        "request_id": request_id,
+    }
+    assert "private-marker" not in json.dumps(response) + output.err + caplog.text
+    db.query.side_effect = None
+    assert invoke("/products")["statusCode"] == 200
+    assert invoke("/products", group=None)["statusCode"] == 401
+    assert invoke("/products", group="sales-other-admins")["statusCode"] == 403
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("status", [499, 500, 599, 600])
+def test_signal_bounds_and_untrusted_values(status, capsys):
+    response = {"statusCode": status, "headers": {"x-request-id": "private-marker"}}
+    with patch.object(entry, "adapter") as factory:
+        factory.return_value.return_value = response
+        result = entry.handler(EVENT, SimpleNamespace(invoked_function_arn=FUNCTION))
+    signal = capsys.readouterr().out
+    if 500 <= status <= 599:
+        request_id = result["headers"]["x-request-id"]
+        assert UUID(request_id).version == 4
+        assert json.loads(signal) == {
+            "event": "sales_api_5xx",
+            "status": status,
+            "request_id": request_id,
+        }
+    else:
+        assert not signal
+
+
+def test_bad_event_gets_fresh_id_without_echoing_client_values(capsys):
+    incoming = str(uuid4())
+    response = entry.handler(
+        {"headers": {"x-request-id": incoming}, "body": "private-marker"}, None
+    )
+    assert response["statusCode"] == 503
+    signal = json.loads(capsys.readouterr().out)
+    assert signal["request_id"] != incoming
+    assert signal["request_id"] == response["headers"]["x-request-id"]
+    assert set(signal) == {"status", "event", "request_id"}
+    assert "private-marker" not in json.dumps(signal)

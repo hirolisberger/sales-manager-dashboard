@@ -1,8 +1,10 @@
 """Only the private Lambda entry point enables AWS authentication and storage."""
 
+import json
 import os
 import re
 from functools import cache
+from uuid import uuid4
 
 from mangum import Mangum
 
@@ -76,9 +78,9 @@ def handler(event, context):
     try:
         if event.get("version") != "2.0" or "http" not in event["requestContext"]:
             raise ValueError
-        return adapter(context.invoked_function_arn)(event, context)
+        response = adapter(context.invoked_function_arn)(event, context)
     except Exception:
-        return {
+        response = {
             "statusCode": 503,
             "headers": {
                 "content-type": "application/json",
@@ -87,3 +89,24 @@ def handler(event, context):
             "isBase64Encoded": False,
             "body": '{"error":{"code":"SERVICE_UNAVAILABLE"}}',
         }
+
+    status = response["statusCode"]
+    if 500 <= status < 600:
+        # The middleware supplies a UUID. A startup failure bypasses it.
+        headers = response.setdefault("headers", {})
+        request_id = headers.get("x-request-id")
+        if not isinstance(request_id, str) or not re.fullmatch(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+            request_id,
+        ):
+            request_id = headers["x-request-id"] = str(uuid4())
+        print(
+            json.dumps(
+                {
+                    "event": "sales_api_5xx",
+                    "status": status,
+                    "request_id": request_id,
+                }
+            )
+        )
+    return response
