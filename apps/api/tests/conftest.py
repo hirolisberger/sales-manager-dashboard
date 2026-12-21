@@ -19,9 +19,9 @@ def isolated_settings(monkeypatch, request):
         "COGNITO_CLIENT_ID",
     ):
         monkeypatch.delenv(name, raising=False)
-    # Legacy business-unit fixtures mock identity; test_auth exercises the real gate.
+    # Authentication and Lambda tests exercise the real gate.
     # No runtime environment flag can disable authentication.
-    if request.node.path.name != "test_auth.py":
+    if request.node.path.name not in {"test_auth.py", "test_lambda_handler.py"}:
         from sales_manager_api.auth import CognitoAuth, Principal
 
         monkeypatch.setattr(

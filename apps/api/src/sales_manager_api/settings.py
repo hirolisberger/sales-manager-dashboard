@@ -1,5 +1,6 @@
 """Explicit configuration loading with local/AWS storage boundaries."""
 
+import re
 from pathlib import Path
 from typing import Literal, Self
 
@@ -46,7 +47,7 @@ class Settings(BaseSettings):
     s3_export_bucket: str = Field(
         default="sales-manager-local-exports",
         validation_alias="S3_EXPORT_BUCKET",
-        pattern=r"^sales-manager-(?:local|test)-[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$",
+        pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$",
     )
     store_id: str = Field(
         default="demo", validation_alias="STORE_ID", pattern=r"^[a-z0-9-]{1,32}$"
@@ -66,6 +67,11 @@ class Settings(BaseSettings):
                 raise ValueError("AWS_REGION is required in aws mode")
             if self.aws_endpoint_url is not None:
                 raise ValueError("Endpoint overrides are forbidden in aws mode")
+        elif not re.fullmatch(
+            r"sales-manager-(?:local|test)-[a-z0-9][a-z0-9-]{0,38}[a-z0-9]",
+            self.s3_export_bucket,
+        ):
+            raise ValueError("Invalid local export bucket")
         elif self.aws_endpoint_url is not None:
             if self.aws_endpoint_url.removesuffix("/") not in LOCAL_ENDPOINTS:
                 raise ValueError("Local mode requires an explicit loopback endpoint")

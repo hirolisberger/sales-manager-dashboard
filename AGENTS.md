@@ -33,7 +33,8 @@ Next.js、Python、ローカルAWSエミュレーター、AWSを使用した売�
 - Day 11は2026-11-30に記事レビュー完了と次回開始の指示を確認。PR #10でmainへマージ済み（205452d）。ローカルmainを同コミットへ同期し、注釈day11タグのpushも2026-12-02に確認済み。PRに含まれなかった検証ツール修正521cf7d・記録0116e57は、feature/day12へ保全して引き継いだ。day11タグは修正を含まない。詳細はdocs/DAY11_REVIEW.md。
 - Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。
 - Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
-- Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
+- Day 22は2026-12-18に承認され、[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)でmainへマージ済み（06a6e29）。[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)を同マージへ作成・pushし、feature/day22を保持した。
+- Day 23はfeature/day23でレビュー待ち。ローカル手順はdocs/DAY23_COMMANDS.md、実AWSの手順はdocs/DAY23_AWS.md、結果はdocs/DAY23_REVIEW.md。東京の検証環境で再公開後に7項目を確認し、手順6で `private` に戻した。停止後の照会には `day23_check_after_stop` を使える。`scripts/day23_check_lambda.py` で直接呼び出し3件の成功を確認済み。検証用のアプリ管理者は `scripts/day23_cognito.py` で確認する。公開には非公開状態での動作確認と別途許可が必要。実AWSの操作は検証担当者が実施する。Day 25の作業完了までWebは非公開、Cognito検証ユーザーは有効、専用ロールの `SalesManagerWeb` は登録を維持する。`SalesManagerApiUpdate` は解除済み。再公開や撤去は別途確認する。コードレビューと実AWSの許可、Qiita公開を個別に扱う。
 - 全25日分の計画は `docs/ROADMAP.md`、実際の状況は `docs/PROGRESS.md` を正とする。
 - 計画の記載や公開予定日の到来を、開発・承認・公開の完了として扱わない。
 
@@ -96,6 +97,7 @@ Next.js、Python、ローカルAWSエミュレーター、AWSを使用した売�
 - 再現できるよう、実行コマンド、必要な環境変数、依存関係、採用バージョンとロックファイルを管理する。
 - APIの入出力の取り決めは「API仕様」、それを記述するファイルは「API仕様書」、更新・再送などの条件は「ルール」と表記する。
 - API仕様書は `docs/contracts/openapi.yaml` で一元管理し、このYAMLを編集する。JSON版を並行して管理しない。定義を変更した場合はAPI仕様の検証と関連記事・設計資料も更新する。
+- CloudFormationテンプレートと関連するIAMポリシーは `infra/aws/` 配下でYAMLに統一する。IAMのAPIがJSON文字列を要求する場合は実行時に変換し、JSON版を別途管理しない。
 - ローカル・テスト・AWS実環境の設定を分離し、エミュレーター利用時は接続先を明示する。ローカル操作が意図せずAWS実環境へ向かわないようにする。Day 3の検証ツールはloopbackのみ許可し、実資格情報や個人用AWS設定を使わない。Day 5でアプリ本体の設定読込・検証を実装した。Day 6ではアプリ用DynamoDBクライアントと保存層を実装した。ローカルSDKはセッション単位で個人資格情報・profile・設定ファイル・プロキシ・別エンドポイントから分離し、OS環境変数を変更しない。初期化CLIはlocal/testの専用テーブル名のみ許可し、resetには正確な対象名を要求する。
 - 秘密情報は環境変数などで渡す。`.env.example` には説明とダミー値だけを書く。実在する認証情報・顧客情報・売上データをコード、テスト、ログ、記事に含めない。
 - 金額の単位・丸め・タイムゾーン・売上計上日・集計対象ステータスを定義し、金額の計算に二進浮動小数点を使わない。

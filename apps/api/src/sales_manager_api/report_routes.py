@@ -1,4 +1,4 @@
-"""Local/test-only read reports with the same SDK boundary as sale operations."""
+"""Read reports with the same storage boundary as sales."""
 
 from typing import Annotated
 

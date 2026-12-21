@@ -1,4 +1,4 @@
-"""Cognito access-token authentication: fixed local JWKS and store admin group."""
+"""Cognito access-token authentication: fixed JWKS and store admin group."""
 
 import json
 import re
@@ -37,7 +37,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class CognitoAuth:
-    def __init__(self, settings, *, fetch_keys=None):
+    def __init__(self, settings, *, fetch_keys=None, deployed=False):
+        self.deployed = deployed
         self.settings = settings
         self.fetch_keys = fetch_keys or self._keys
         self._cache = {}
@@ -46,9 +47,16 @@ class CognitoAuth:
         self._lock = threading.Lock()
         self._attempts = deque()
 
+    @property
+    def runtime_ready(self) -> bool:
+        # Only the Lambda entry point supplies the deployment signing key.
+        return self.settings.app_env in {"local", "test"} or (
+            self.settings.app_env == "aws" and self.deployed
+        )
+
     def configured(self):
         s = self.settings
-        if s.app_env not in {"local", "test"}:
+        if not self.runtime_ready:
             raise ApplicationError(503, "AUTH_UNAVAILABLE", "認証を利用できません。")
         if not re.fullmatch(
             re.escape(s.aws_region) + r"_[A-Za-z0-9]{1,64}", s.cognito_pool_id
@@ -63,10 +71,13 @@ class CognitoAuth:
 
     def _keys(self):
         # The token's iss/jku never selects a network destination. No proxies/redirects.
-        url = (
-            f"{self.settings.endpoint_url}/{self.settings.cognito_pool_id}"
-            "/.well-known/jwks.json"
+        self.configured()
+        base = (
+            self.issuer
+            if self.settings.app_env == "aws"
+            else f"{self.settings.endpoint_url}/{self.settings.cognito_pool_id}"
         )
+        url = f"{base}/.well-known/jwks.json"
         with build_opener(ProxyHandler({}), NoRedirect()).open(
             url, timeout=3
         ) as response:
@@ -228,7 +239,12 @@ class CognitoAuth:
 
 
 def require_admin(request: Request):
-    return request.app.state.auth.principal(request.headers)
+    auth = request.app.state.auth
+    if not auth.runtime_ready:
+        raise ApplicationError(
+            503, "TEMPORARILY_UNAVAILABLE", "APIの実行環境を確認してください。"
+        )
+    return auth.principal(request.headers)
 
 
 Admin = Annotated[Principal, Depends(require_admin)]

@@ -7,7 +7,8 @@
 - 業務要件は [REQUIREMENTS.md](REQUIREMENTS.md)、概要は [README.md](../README.md) を参照する。小規模店舗・管理者のみ・税込整数円・整数数量を基本とし、日別・月別の集計切り替えと過去の売上参照を対象とする。
 - Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/hirolisberger/sales-manager-dashboard/pull/19)でmainへマージ済み（e9777d0）。[day20タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day20)を同マージへ作成・pushし、feature/day20を保持した。
 - Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
-- Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
+- Day 22は2026-12-18に承認され、[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)でmainへマージ済み（06a6e29）。[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)を同マージへ作成・pushし、feature/day22を保持した。
+- Day 23はfeature/day23でレビュー待ち。ローカル手順はdocs/DAY23_COMMANDS.md、実AWSの手順はdocs/DAY23_AWS.md、結果はdocs/DAY23_REVIEW.md。実環境でログインとログアウトを確認し非公開に戻した。修正版APIの非公開配備と一時権限の解除は完了。再公開後に商品登録・CSV出力・CSV取り込みを含む7項目が成功。検証後の停止更新が完了し、`private` と `WebOrigin` なしを確認した。Day 25の作業完了までWebは非公開、Cognito検証ユーザーは有効、専用ロールの `SalesManagerWeb` は登録を維持する。`SalesManagerApiUpdate` は解除済み。再公開や撤去は別途確認する。コードレビューと実AWSの許可、Qiita公開を個別に扱う。
 - 開発は毎日行う必要はなく、ユーザーの都合に合わせて進める。1回の作業は原則一つのDayを対象とし、実装・設定・設計などの成果物とMarkdown記事をセットで作成する。
 - 各Dayで検証を終えたらレビュー待ちにして停止する。対象Dayへの明示的な「レビューOK」とmainへのマージを経て、次のDayへ進む。
 - 次のDayへの着手には実装完了、必要な動作確認、記事Markdownの完成、レビュー承認が必要。Qiitaへの投稿・予約登録・公開完了は条件に含めない。修正指示はコードと記事の両方に反映する。

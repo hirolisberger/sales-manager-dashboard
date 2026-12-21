@@ -102,6 +102,8 @@ jobs:
         run: docker compose --env-file /dev/null -f compose.yaml --project-name "ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" up -d --wait
       - name: Validate template parameters against MiniStack
         run: uv run --project apps/api --locked python scripts/verify_day22_infra.py --ministack
+      - name: Verify Web to Lambda event format and shared sessions on MiniStack
+        run: uv run --project apps/api --locked python scripts/verify_day23_lambda.py
       - name: Run real HTTP and browser checks
         run: uv run --project apps/api --locked python scripts/verify_day20_e2e.py
       - name: Save only the safe result summary

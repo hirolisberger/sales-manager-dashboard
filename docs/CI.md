@@ -4,6 +4,8 @@
 
 Day 22から[インフラの検査](DAY22_COMMANDS.md)も実行する。qualityでは `infra/aws` だけにcfn-lintを導入し、東京向けの構文と各段階の差分を調べる。e2eでは既存のAPI用の依存を使い、ジョブ専用MiniStackのCloudFormation APIでパラメーターとIAMに関する応答を確認する。スタックの作成は行わない。
 
+Day 23で[WebとAPI間のイベント形式・共有セッションの試験](../scripts/verify_day23_lambda.py)をe2eに追加した。ジョブ内のMiniStackを使い、LambdaのInvokeはプロセス間通信で代替する。AWS向けイメージのビルドと実AWSへの操作はCIに含めていない。
+
 ## 実行のタイミング
 
 - main、feature/**、docs/**へのpush。

@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!public/sales-import-template.csv
+!src/**/*.tsx
+!src/**/*.ts
+!src/**/*.css
+!src/**/*.svg
+!src/**/*.ico

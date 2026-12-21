@@ -1,6 +1,6 @@
 # Day 22のAWS構成と検証記録
 
-2026-12-16に着手し、2026-12-17に再検証（日本時間）。`feature/day22` で実装・記事作成を完了し、レビュー待ち。Qiitaは2026-12-22公開予定。AWSのアカウント参照、変更セット作成、配備、Qiita投稿は行っていない。
+2026-12-16に着手し、2026-12-17に再検証（日本時間）。`feature/day22` で実装・記事作成を完了し、2026-12-18にレビュー承認済み。Qiitaは2026-12-22公開予定。AWSのアカウント参照、変更セット作成、配備、Qiita投稿は行っていない。
 
 ## レビューする順番
 
@@ -36,4 +36,4 @@
 
 静的比較では仮のイメージダイジェストを使い、リソース参照は記号のまま扱う。実際のイメージ、既存スタック、置換の有無、サービス制限、IAMの許可結果、ロールバック、請求額は未確認。MiniStackでもスタックを作成していない。
 
-AWS用のコンテナ作成、WebからのLambda呼び出し、共有セッション、HTTPSとCookie、Cognito/JWKS、署名鍵の共有はDay 23の作業。現状はlocal/testの制限を維持し、アプリは実AWSで稼働しない。Day 22のレビュー承認とPRマージ後に `day22` タグを作成する。Day 23は開始指示を受けてから進め、実AWSの操作は[事前準備](AWS_PREPARATION.md)と対象・費用・権限・変更内容の確認を経て許可範囲で行う。
+[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)のマージ後、mainをfast-forwardで同期し、提出版 `2460f90` とマージコミット `06a6e297f43486559d826a3dcae7a5db067bf6e2` のツリー一致を確認。[PRのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50184822726)・[mainのCI](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50184905568)が成功し、注釈付き[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)を作成・pushした。feature/day22は保持。Day 23に[アプリの配備準備と検証](DAY23_REVIEW.md)を引き継いだ。

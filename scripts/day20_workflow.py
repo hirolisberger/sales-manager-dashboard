@@ -6,10 +6,10 @@ import io
 from urllib.parse import urlencode
 from uuid import uuid4
 
-from verify_day19_auth import call
+from verify_day19_auth import call as http_call
 
 
-def verify_api(base, credentials):
+def verify_api(base, credentials, *, call=http_call):
     checks = []
     assert call(base, "/products")[0] == 401
     status, _, login = call(base, "/auth/login", credentials)

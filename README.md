@@ -2,9 +2,9 @@
 
 小規模店舗の商品別売上を管理する `sales-manager-dashboard` を、Next.js、Python、ローカルAWS環境、AWSで開発します。Day 3ではMiniStackを採用する構成とし、LocalStackとの比較結果も記録します。開発過程はQiita Advent Calendar 2026向けの本編25記事と、追加のDay 0準備編として記録します。
 
-Day 0〜21はレビュー承認・mainへのマージ済みです。Day 21は[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でマージし、[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)はf77e4e2を参照します。各featureブランチは保持します。
+Day 0〜22はレビュー承認・mainへのマージ済みです。Day 22は[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)でマージし、[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)は06a6e29を参照します。各featureブランチは保持します。
 
-**Day 22はレビュー待ちです。** [CloudFormation](infra/aws/template.yaml)で、保存先の準備、関数の作成、Webの公開を3段階に分けました。[ターミナルCの確認手順](docs/DAY22_COMMANDS.md)、[AWS構成と費用・撤去手順](docs/AWS_INFRASTRUCTURE.md)、[検証結果](docs/DAY22_REVIEW.md)、[記事](qiita/day22-aws-cloudformation-and-permissions.md)を参照してください。[CI](docs/CI.md)と手元の検証にはAWSの認証情報は不要です。アプリはローカル・テスト用で、AWSへの配備はまだ行っていません。
+**Day 23はレビュー待ちです。** 東京の検証環境でログイン、ログアウトとログイン前のメニュー非表示を確認し、Webを非公開に戻しました。商品登録とCSV処理の失敗を調べ、AWSモードで業務処理を拒否していた判定を修正しました。修正版をECRに送信し、変更セットに含まれるWeb側のARN参照も検査できるようにしました。再検査後に非公開のままAPI用Lambdaを更新しました。更新用の一時権限も解除しました。再公開後に、ログイン、商品一覧、商品登録、売上登録、売上集計、CSV出力、CSV取り込みの7項目が成功しました。検証後にWebを再び非公開に戻し、CloudFormationで `UPDATE_COMPLETE`、`private`、`WebOrigin` なしを確認しました。Day 25完了まではWebを非公開にし、検証ユーザーと公開用のIAM権限は維持します。[非公開でAPIを更新する手順](docs/DAY23_API_UPDATE.md)、[ローカルの確認コマンド](docs/DAY23_COMMANDS.md)、[検証記録](docs/DAY23_REVIEW.md)、[記事の原稿](qiita/day23-ministack-to-aws-lambda.md)、[AWS構成と費用・撤去方法](docs/AWS_INFRASTRUCTURE.md)、[実AWSでの手順](docs/DAY23_AWS.md)を参照してください。
 
 ## 目指す機能
 
@@ -112,6 +112,10 @@ AdventCalendar_2026/
     │   ├── AWS_INFRASTRUCTURE.md # 構成・費用・撤去手順
     │   ├── DAY22_COMMANDS.md # AWS認証不要のテンプレート検査
     │   ├── DAY22_REVIEW.md # Day 22の検証とレビュー
+    │   ├── DAY23_AWS.md # 許可後の実環境検証
+    │   ├── DAY23_API_UPDATE.md # 非公開のままAPIだけを更新する手順
+    │   ├── DAY23_COMMANDS.md # ローカルでのLambda向け試験
+    │   ├── DAY23_REVIEW.md # Day 23の確認記録
     │   ├── DASHBOARD.md # Day 16の集計画面仕様
     │   ├── DAY16_COMMANDS.md # Day 16の手動・自動確認
     │   ├── DAY16_REVIEW.md # Day 16の検証とレビュー
@@ -154,7 +158,8 @@ AdventCalendar_2026/
         ├── day19-cognito-authentication-and-access-control.md # Qiita向けDay 19記事
         ├── day20-integration-and-e2e-tests.md # Qiita向けDay 20記事
         ├── day21-github-actions-quality-checks.md # Qiita向けDay 21記事
-        └── day22-aws-cloudformation-and-permissions.md # Qiita向けDay 22記事
+        ├── day22-aws-cloudformation-and-permissions.md # Qiita向けDay 22記事
+        └── day23-ministack-to-aws-lambda.md # Day 23の原稿
 ```
 
 `AdventCalendar_2026/` の直下にある `sales-manager-dashboard/` が、プロジェクトとGitのルートです。これまでの成果物と `.git` をすべてこの中に移動しました。今後作成するソースコード、記事、設定、ドキュメントもこの中に配置します。

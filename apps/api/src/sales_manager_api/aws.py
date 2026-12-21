@@ -52,7 +52,15 @@ def s3_client(settings: Settings):
     return _client(settings, "s3")
 
 
+def signing_secret(settings: Settings, arn: str) -> str:
+    if settings.app_env != "aws":
+        raise ValueError("Secret lookup requires an AWS deployment")
+    client = _client(settings, "secretsmanager")
+    try:
+        return client.get_secret_value(SecretId=arn)["SecretString"]
+    finally:
+        client.close()
+
+
 def cognito_client(settings: Settings):
-    if settings.app_env not in {"local", "test"}:
-        raise ValueError("Cognito client is local/test only in Day 19")
     return _client(settings, "cognito-idp")

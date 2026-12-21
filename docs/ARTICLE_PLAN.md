@@ -32,7 +32,9 @@ Day 20は2026-12-16にレビュー承認を受け、[PR #19](https://github.com/
 
 Day 21は2026-12-16にレビュー承認を受け、[PR #20](https://github.com/hirolisberger/sales-manager-dashboard/pull/20)でmainへマージ済み（f77e4e2）。[day21タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day21)を同マージへ作成・pushし、feature/day21を保持した。
 
-Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待ち。手順はdocs/DAY22_COMMANDS.md、設計はdocs/AWS_INFRASTRUCTURE.md、結果はdocs/DAY22_REVIEW.md。実AWSの操作、Day 23の開始、Qiita操作はそれぞれ別途指示を待つ。
+Day 22は2026-12-18に承認され、[PR #21](https://github.com/hirolisberger/sales-manager-dashboard/pull/21)でmainへマージ済み（06a6e29）。[day22タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day22)を同マージへ作成・pushし、feature/day22を保持した。
+
+Day 23はfeature/day23で実装中。ローカル手順はdocs/DAY23_COMMANDS.md、実AWSの手順はdocs/DAY23_AWS.md、結果はdocs/DAY23_REVIEW.md。実環境は未検証。コードレビューと実AWSの許可、Qiita公開を個別に扱う。
 
 ## 本編25記事
 
@@ -62,7 +64,7 @@ Day 22はfeature/day22でCloudFormationと記事を作成し、レビュー待�
 | 20 / 2026-12-20 | 売上登録からCSVまで自動確認する：結合テストとE2Eテスト | 商品作成、売上登録、検索、集計、CSV操作をまたぐテストを用意する。APIと保存先の結合テスト、ブラウザーでのE2Eテストの役割を整理し、テストデータと起動手順をそろえる。 |
 | 21 / 2026-12-21 | CIを整える：型チェック・テスト・ビルド・記事チェック | lint、型チェック、テスト、ビルド、Markdownの確認をCIに組み込む。ローカルの検証手順と対応させ、失敗時に原因を追えるようにする。記事の記述ルールも確認対象にする。 |
 | 22 / 2026-12-22 | AWS構成をコードで管理する：IaC・権限・環境分離 | API、保存先、認証、フロントエンド配信の構成をIaCで定義する。環境ごとの設定、最小権限、状態管理、費用と削除手順を整理し、適用前に構成差分を確認する。 |
-| 23 / 2026-12-23 | MiniStackからAWSへ：デプロイと実環境での動作確認 | 許可されたAWS環境にアプリケーションをデプロイし、認証から売上操作までを確認する。環境変数、CORS、HTTPSを確認し、MiniStackとの差分と撤去手順を記録する。 |
+| 23 / 2026-12-23 | MiniStackからAWSへ：Next.jsとFastAPIをLambdaで動かす準備 | 許可されたAWS環境にアプリケーションをデプロイし、認証から売上操作までを確認する。環境変数、CORS、HTTPSを確認し、MiniStackとの差分と撤去手順を記録する。 |
 | 24 / 2026-12-24 | 運用できる売上管理システムへ：監視・秘密情報・復旧手順 | ログ、エラー監視、通知、秘密情報の管理を整える。バックアップと復旧の手順を用意し、障害を検知して復旧するまでの流れを検証する。未確認の項目も明示する。 |
 | 25 / 2026-12-25 | 25日で作った売上管理システムを振り返る：完成したものと次の課題 | 主要な業務フローと新規環境向けの手順を最終確認し、システム全体を振り返る。設計判断、MiniStackとAWSの違い、残課題を整理し、25記事への案内と今後の改善計画をまとめる。 |
 

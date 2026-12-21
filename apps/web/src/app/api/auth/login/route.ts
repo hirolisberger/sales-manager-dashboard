@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { AuthError, loginApi, validLogin } from "@/lib/auth-client";
 import { guardLocalWrite, readWriteBody, writeReply } from "@/lib/local-write";
-import { sessionCookie, webSessions } from "@/lib/session-store";
+import { apiFetch, sessions } from "@/lib/runtime";
+import { sessionCookie } from "@/lib/session-store";
 export async function POST(request: Request) {
   const guard = guardLocalWrite(request, "POST");
   if (guard) return guard;
@@ -10,20 +11,24 @@ export async function POST(request: Request) {
   if (!validLogin(body.value))
     return writeReply({ code: "INVALID_LOGIN" }, 400);
   try {
-    const value = await loginApi(process.env.API_BASE_URL, body.value);
+    const value = await loginApi(
+      process.env.API_BASE_URL,
+      body.value,
+      apiFetch,
+    );
     const session = {
       accessToken: value.access_token,
       actorId: value.actor_id,
       storeId: value.store_id,
       expiresAt: value.expires_at * 1000,
     };
-    const id = webSessions.create(session);
+    const id = await sessions().create(session);
     const previous = request.headers
       .get("cookie")
       ?.split(";")
       .map((v) => v.trim())
       .find((v) => v.startsWith(`${sessionCookie}=`));
-    webSessions.remove(previous?.slice(sessionCookie.length + 1));
+    await sessions().remove(previous?.slice(sessionCookie.length + 1));
     const response = NextResponse.json(
       { ok: true },
       { headers: { "Cache-Control": "no-store" } },
@@ -31,7 +36,7 @@ export async function POST(request: Request) {
     response.cookies.set(sessionCookie, id, {
       httpOnly: true,
       sameSite: "strict",
-      secure: false,
+      secure: process.env.APP_ENV === "aws",
       path: "/",
       maxAge: Math.max(
         1,

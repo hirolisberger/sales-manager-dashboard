@@ -1,7 +1,12 @@
 import { ApiError } from "./api-client.ts";
 import { createExportClient, ExportApiError } from "./export-client.ts";
 import { validCriteria } from "./export-input.ts";
-import { guardLocalWrite, readWriteBody, writeReply } from "./local-write.ts";
+import {
+  guardLocalWrite,
+  readWriteBody,
+  trustedRequest,
+  writeReply,
+} from "./local-write.ts";
 import { productId } from "./product-input.ts";
 
 function failure(error: unknown) {
@@ -50,29 +55,8 @@ export async function exportDownload(
   base: string | undefined,
   fetcher: typeof fetch = fetch,
 ) {
-  const url = new URL(request.url),
-    host = request.headers.get("host");
-  let origin: URL;
-  try {
-    origin = new URL(`http://${host}`);
-  } catch {
-    return writeReply({ code: "FORBIDDEN" }, 403);
-  }
-  if (
-    url.protocol !== "http:" ||
-    origin.host !== host ||
-    !["127.0.0.1", "localhost", "[::1]"].includes(origin.hostname) ||
-    origin.username ||
-    origin.password ||
-    origin.pathname !== "/" ||
-    origin.search ||
-    origin.hash ||
-    (request.headers.has("origin") &&
-      request.headers.get("origin") !== origin.origin) ||
-    (request.headers.has("sec-fetch-site") &&
-      request.headers.get("sec-fetch-site") !== "same-origin" &&
-      request.headers.get("sec-fetch-site") !== "none")
-  )
+  const url = new URL(request.url);
+  if (!trustedRequest(request, true))
     return writeReply({ code: "FORBIDDEN" }, 403);
   if (request.method !== "GET" || url.search || !productId.test(id))
     return writeReply({ code: "INVALID_REQUEST" }, 400);
