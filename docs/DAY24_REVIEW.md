@@ -1,6 +1,6 @@
 # Day 24　監視・セキュリティ・復旧の検証記録
 
-2026-12-21（日本時間）。`feature/day24` で実装・ローカル検証完了、レビュー待ち。[記事原稿](../qiita/day24-operations-monitoring-and-recovery.md)は2026-12-24公開予定。Qiita操作は未実施。
+2026-12-21（日本時間）。`feature/day24` で実装・ローカル検証完了、レビュー承認・マージ済み。[記事原稿](../qiita/day24-operations-monitoring-and-recovery.md)は2026-12-24公開予定。Qiita操作は未実施。
 
 ## レビュー手順
 
@@ -43,4 +43,8 @@ Pythonは974件と10 subtests、API仕様は6グループが成功。Ruff、東�
 - MiniStackで `TestMetricFilter` を呼ぶと `InvalidOperationException` になったため、判定は単純化したモデルで検査した。CloudWatchが実ログを抽出してSNSに送る部分、欠損・遅延時の挙動、通知先での着信は未検証。モデル上の `OK` は復旧の証明にならない。
 - オンデマンドバックアップの試験は書き込みを止めた少量の架空データで実施した。実AWSのPITR、実際の復元点・復旧時間、大規模データ、復元表への切り替えと切り戻し、S3の自動削除・鍵の更新は未検証。
 - Day 23の検証用AWS環境は非公開のまま。新しいAPIイメージや監視スタックの配備、IAM変更、Cognitoの無効化、AWS実環境の照会・削除は行っていない。Day 25の作業完了までは検証ユーザーと既存の権限を保持する。
-- Day 24の承認とマージ後に `day24` タグを作成・pushし、公開前に記事のリンクを確認する。Day 25は別途開始の指示を待つ。
+- 記事の公開前にタグを使ったリンクを確認する。
+
+## 承認とマージ
+
+2026-12-21にレビュー完了と[PR #23](https://github.com/hirolisberger/sales-manager-dashboard/pull/23)のマージを確認。記事に「はじめに」を加えた `c030b87` とマージコミット `eb7d74d` は同一ツリー。[提出版](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50779441580)、[PR](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50783975337)、[main](https://github.com/hirolisberger/sales-manager-dashboard/actions/runs/50783998256)のCIはすべて成功。[day24タグ](https://github.com/hirolisberger/sales-manager-dashboard/tree/day24)は同じマージコミットを参照し、`feature/day24` も保持した。
